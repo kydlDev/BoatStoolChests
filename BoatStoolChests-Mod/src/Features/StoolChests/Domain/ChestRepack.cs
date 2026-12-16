@@ -18,6 +18,11 @@ public readonly struct RepackItem
         Quality = quality;
         Variant = variant;
         MaxStack = maxStack;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"RepackItem(prefab={prefab}, stack={stack}, quality={quality}, variant={variant}, " +
+                            $"maxStack={maxStack})");
+        }
     }
 
     public string Prefab { get; }
@@ -36,6 +41,10 @@ public readonly struct RepackPlace
         Stack = stack;
         X = x;
         Y = y;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"RepackPlace(source={source}, stack={stack}, x={x}, y={y})");
+        }
     }
 
     public int Source { get; }
@@ -99,14 +108,26 @@ internal static class ChestRepack
     private static void Add(List<RepackPlace> result, int source, int stack, int width, int cells)
     {
         int index = result.Count;
-        if (index < cells)
+        bool fits = index < cells;
+        if (fits)
         {
             result.Add(new RepackPlace(source, stack, index % width, index / width));
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ChestRepack.Add(source={source}, stack={stack}, index={index}): fits {fits}");
         }
     }
 
     private static bool SameKind(RepackItem a, RepackItem b)
     {
-        return a.Prefab == b.Prefab && a.Quality == b.Quality && a.Variant == b.Variant;
+        bool same = a.Prefab == b.Prefab && a.Quality == b.Quality && a.Variant == b.Variant;
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ChestRepack.SameKind({a.Prefab}, {b.Prefab}): returns {same}");
+        }
+
+        return same;
     }
 }
