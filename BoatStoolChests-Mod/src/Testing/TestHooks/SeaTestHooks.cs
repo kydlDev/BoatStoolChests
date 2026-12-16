@@ -20,6 +20,7 @@ internal static class SeaTestHooks
     private static readonly List<Vector3> Spots = new();
     private static Vector3 _mark;
     private static int _spot = -1;
+    private static float _hopUntil;
 
     /// Forgets the water spots found so far: "reset".
     [TestHook("BoatStoolChests.sea.reset")]
@@ -27,6 +28,7 @@ internal static class SeaTestHooks
     {
         Spots.Clear();
         _spot = -1;
+        _hopUntil = 0f;
         ModLog.Verbose("SeaTestHooks.Reset: spots cleared, returns reset");
         return "reset";
     }
@@ -47,7 +49,7 @@ internal static class SeaTestHooks
             }
 
             bool deep = ZoneSystem.instance.GetGroundHeight(player.transform.position) < water - Deep;
-            if (player.IsTeleporting())
+            if (player.IsTeleporting() || Time.time < _hopUntil)
             {
                 result = "moving";
             }
@@ -59,6 +61,7 @@ internal static class SeaTestHooks
             {
                 _spot++;
                 player.TeleportTo(Spots[_spot], Quaternion.identity, true);
+                _hopUntil = Time.time + 6f;
                 result = $"moving to spot {_spot} of {Spots.Count}";
             }
             else
