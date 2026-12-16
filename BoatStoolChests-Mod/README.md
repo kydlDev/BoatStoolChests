@@ -40,6 +40,10 @@ With the mod **only on the server**, every player (also console players and play
 
 With the mod on the server **and** your PC you also get Shift+E on the stools and the mast overview without sitting down (in development).
 
+## Limitations
+- Without the mod on your PC you open the stool chests through the boat chest, so you must be within normal reach of it (5 m). On the Karve every seat is in reach; on the Longship 3 of the 5 stools are too far, on the Ashlands longship 10 of the 17 stools and the mast.
+- Without the mod on your PC only one player per boat can use the boat chest at a time, and it shows in the boat chest's width.
+
 ## Bug reports
 Turn on `[DebugLog] Enable`, reproduce the problem, and attach `BepInEx/LogOutput.log`.
 
