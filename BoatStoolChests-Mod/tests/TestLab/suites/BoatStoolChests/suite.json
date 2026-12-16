@@ -21,6 +21,7 @@
     "stow-prototype",
     "boat-id",
     "chest-size",
-    "stow-controller"
+    "stow-controller",
+    "chests-relog"
   ]
 }

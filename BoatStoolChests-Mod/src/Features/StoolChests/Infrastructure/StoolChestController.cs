@@ -20,6 +20,7 @@ internal sealed class StoolChestController : MonoBehaviour
     internal const string ChestPrefab = "piece_chest_wood";
 
     private const float ScanEverySeconds = 2f;
+    private const float SnapshotEverySeconds = 60f;
     internal static readonly int KeyHash = "BoatStoolChests_key".GetStableHashCode();
     private readonly Dictionary<string, ZDO> _chests = new();
     private readonly List<ZDO> _found = new();
@@ -30,8 +31,10 @@ internal sealed class StoolChestController : MonoBehaviour
     private readonly Dictionary<ZDOID, ShipState> _ships = new();
     private bool _chestsIndexed;
     private float _nextScan;
+    private float _nextSnapshot;
     private int _prefabIndex;
     private int _sector;
+    private ZDOMan _world;
 
     internal static StoolChestController Instance { get; private set; }
 
@@ -60,6 +63,17 @@ internal sealed class StoolChestController : MonoBehaviour
 
         bool ready = ZNet.instance != null && ZNet.instance.IsServer() && ZDOMan.instance != null &&
                      ZNetScene.instance != null;
+        if (ready && !ReferenceEquals(_world, ZDOMan.instance))
+        {
+            ResetForNewWorld();
+        }
+
+        if (ready && Time.time >= _nextSnapshot)
+        {
+            _nextSnapshot = Time.time + SnapshotEverySeconds;
+            Snapshot();
+        }
+
         if (ready && Time.time >= _nextScan)
         {
             if (!_chestsIndexed)
@@ -85,6 +99,46 @@ internal sealed class StoolChestController : MonoBehaviour
     {
         Instance = null;
         ModLog.Verbose($"StoolChestController.OnDestroy: stopped, {_ships.Count} ships, {_chests.Count} chests known");
+    }
+
+    /// After a relog the ZDOs are new objects with new ids: forget every ZDO we hold and find the chests again.
+    private void ResetForNewWorld()
+    {
+        int forgotten = _chests.Count;
+        _ships.Clear();
+        _chests.Clear();
+        _found.Clear();
+        _chestsIndexed = false;
+        _prefabIndex = 0;
+        _sector = 0;
+        _world = ZDOMan.instance;
+        ModLog.Verbose($"StoolChestController.ResetForNewWorld: {forgotten} chests forgotten, indexing again");
+    }
+
+    /// Copies the contents of every placed chest into the journal file, so a crash loses at most a minute.
+    internal bool Snapshot()
+    {
+        var gone = new List<string>();
+        foreach (KeyValuePair<string, ZDO> pair in _chests)
+        {
+            if (pair.Value != null && pair.Value.IsValid())
+            {
+                _journal[pair.Key] = ToJournal(pair.Key, pair.Value);
+            }
+            else
+            {
+                gone.Add(pair.Key);
+            }
+        }
+
+        foreach (string key in gone)
+        {
+            _chests.Remove(key);
+        }
+
+        bool saved = _chests.Count == 0 || JournalFile.Save(new List<JournalChest>(_journal.Values));
+        ModLog.Verbose($"StoolChestController.Snapshot: {_chests.Count} chests, {gone.Count} gone, returns {saved}");
+        return saved;
     }
 
     /// Finds the chests that already exist in the world (a restart keeps them) by their key.

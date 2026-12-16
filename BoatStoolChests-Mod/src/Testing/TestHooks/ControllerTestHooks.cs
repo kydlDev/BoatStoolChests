@@ -62,6 +62,15 @@ internal static class ControllerTestHooks
         return result;
     }
 
+    /// Writes the journal snapshot now, as the 60 s timer would: "snapshot ok".
+    [TestHook("BoatStoolChests.ctrl.snapshot")]
+    private static string Snapshot()
+    {
+        bool saved = StoolChestController.Instance != null && StoolChestController.Instance.Snapshot();
+        ModLog.Verbose($"ControllerTestHooks.Snapshot: returns {saved}");
+        return saved ? "snapshot ok" : "FAIL: no controller or save failed";
+    }
+
     /// Removes the ship's chests and forgets the ship: "removed 3".
     [TestHook("BoatStoolChests.ctrl.removeChests")]
     private static string RemoveChests(GameObject ship)
