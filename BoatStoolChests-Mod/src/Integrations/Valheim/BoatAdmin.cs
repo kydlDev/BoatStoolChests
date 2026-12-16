@@ -130,7 +130,7 @@ internal static class BoatAdmin
         LastResult = package.ReadString();
         if (Player.m_localPlayer != null)
         {
-            Player.m_localPlayer.Message(MessageHud.MessageType.Center, LastResult);
+            Player.m_localPlayer.Message(MessageHud.MessageType.TopLeft, LastResult);
         }
 
         ModLog.Verbose($"BoatAdmin.OnResult: from {sender}, {LastResult}");

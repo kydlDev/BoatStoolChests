@@ -44,6 +44,7 @@ internal static class UiText
             "boatstoolchests_page_nothing", "Nothing to restore: every chest of this boat holds what it held when " +
                                             "it was last used."
         },
+        { "boatstoolchests_page_admin_noboat", "Stand or sit on a boat to check whether it lost items." },
         { "boatstoolchests_page_last", "Server answer" }
     };
 

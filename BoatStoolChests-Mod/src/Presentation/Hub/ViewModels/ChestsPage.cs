@@ -45,7 +45,11 @@ internal static class ChestsPage
         }
 
         KySection admin = page.Section(Loc.T("boatstoolchests_page_admin"));
-        if (ZNet.instance != null && ZNet.instance.LocalPlayerIsAdminOrHost())
+        if (ZNet.instance != null && ZNet.instance.LocalPlayerIsAdminOrHost() && layout == null)
+        {
+            admin.Note(Loc.T("boatstoolchests_page_admin_noboat"));
+        }
+        else if (ZNet.instance != null && ZNet.instance.LocalPlayerIsAdminOrHost())
         {
             BoatAdmin.SendCheck();
             if (BoatAdmin.Restorable > 0)
