@@ -33,7 +33,8 @@ internal static class ReachProbeTestHooks
             {
                 Vector3 eye = (c.m_attachPoint != null ? c.m_attachPoint : c.transform).position + Vector3.up * 1.6f;
                 Vector3 near = target;
-                return $"{(c.m_name == "$piece_stool" ? "s" : c.name)}{Vector3.Distance(eye, near):F1}";
+                Vector3 feet = (c.m_attachPoint != null ? c.m_attachPoint : c.transform).position;
+                return $"{(c.m_name == "$piece_stool" ? "s" : c.name)}{Vector3.Distance(eye, near):F1}/{Vector3.Distance(feet, near):F1}";
             }));
             text = $"{name}: {seats}";
         }
