@@ -25,6 +25,11 @@ internal static class SeatProbeTestHooks
         }
         else
         {
+            if (player.IsAttached())
+            {
+                player.AttachStop();
+            }
+
             player.transform.position = chairs[index].transform.position + Vector3.up * 0.3f;
             bool sat = chairs[index].Interact(player, false, false);
             result = $"sitting on stool {index} ({chairs[index].name}), interact {sat}, attached {player.IsAttached()}";
