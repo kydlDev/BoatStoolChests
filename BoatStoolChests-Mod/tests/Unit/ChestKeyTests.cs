@@ -10,13 +10,11 @@ public class ChestKeyTests
     private const string Id = "0123456789abcdef0123456789abcdef";
 
     [Test]
-    public void BoatIdFromZdoid_IsValidAndDiffersPerShip()
+    public void NewBoatId_IsValidAndUnique()
     {
-        string first = ChestKey.BoatIdFromZdoid(123456789L, 42u);
+        string first = ChestKey.NewBoatId();
         Assert.That(ChestKey.IsValidBoatId(first), Is.True);
-        Assert.That(first, Is.EqualTo("00000000075bcd15000000000000002a"));
-        Assert.That(ChestKey.BoatIdFromZdoid(123456789L, 43u), Is.Not.EqualTo(first));
-        Assert.That(ChestKey.BoatIdFromZdoid(-5L, 1u), Does.Match("^[0-9a-f]{32}$"));
+        Assert.That(ChestKey.NewBoatId(), Is.Not.EqualTo(first));
     }
 
     [TestCase(null)]
