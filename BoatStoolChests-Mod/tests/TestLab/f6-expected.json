@@ -1,0 +1,33 @@
+{
+  "about": "What the code says each F6 page shows, per state. Entries are UiText keys or =literal text. f6-text-check.ps1 compares the no-boat state with the F6 picture texts (f6-shots manifest) and writes the on-boat state as uiVisible checks into chests-page-shot.json. Every Loc.T key of a page's code must be listed in a state or in notChecked.",
+  "pages": [
+    {
+      "tab": "chests",
+      "code": "src/Presentation/Hub/ViewModels/ChestsPage.cs",
+      "states": {
+        "noBoat": {
+          "shown": [ "boatstoolchests_tab_chests", "boatstoolchests_page_boat", "boatstoolchests_page_noboat", "boatstoolchests_page_admin",
+                     "boatstoolchests_page_admin_noboat" ],
+          "hidden": [ "boatstoolchests_page_type", "boatstoolchests_page_shown", "boatstoolchests_page_restore", "boatstoolchests_page_nothing",
+                      "boatstoolchests_page_last" ]
+        },
+        "onBoat": {
+          "shown": [ "boatstoolchests_page_boat", "boatstoolchests_page_type", "=Karve", "boatstoolchests_page_shown", "boatstoolchests_page_boatchest",
+                     "=Stool 1", "=Stool 2", "=Stool 3", "=1 / 4 slots used, 3 items", "=1 / 10 slots used, 7 items", "=0 / 10 slots used, 0 items",
+                     "boatstoolchests_page_admin", "boatstoolchests_page_nothing" ],
+          "hidden": [ "boatstoolchests_page_noboat", "boatstoolchests_page_admin_noboat", "boatstoolchests_page_restore" ]
+        }
+      },
+      "notChecked": {
+        "boatstoolchests_page_restore": "on-boat shown only while a hidden chest lost items: admin-restore checks the server side; the button text is checked when a glitched boat is photographed",
+        "boatstoolchests_page_restore_note": "with the restore button",
+        "boatstoolchests_page_mast": "only while the boat chest shows the mast overview",
+        "boatstoolchests_page_last": "only after a server answer in this session",
+        "boatstoolchests_page_stool": "part of the =Stool n rows",
+        "boatstoolchests_page_slots": "part of the =n / m slots used rows",
+        "boatstoolchests_page_items": "part of the =n / m slots used rows",
+        "boatstoolchests_page_admin_only": "players who are not admins (the lab player is the host)"
+      }
+    }
+  ]
+}
