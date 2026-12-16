@@ -18,6 +18,6 @@
     "overflow-hidden-slots",
     "overflow-relog",
     "boat-id",
-    "probe-boat-chest", "probe-crate-follow", "probe-seat", "s1-local", "s1-peer", "s1-seat", "s1-remember", "vault-break", "crate-lands", "crate-sea", "admin-restore", "admin-no-dupe", "chests-page-shot", "chests-page-negative", "f6-shots", "probe-reach"
+    "probe-boat-chest", "probe-crate-follow", "probe-seat", "s1-local", "s1-peer", "s1-seat", "s1-remember", "vault-break", "crate-lands", "crate-sea", "admin-restore", "admin-no-dupe", "chests-page-shot", "chests-page-negative", "f6-shots", "probe-reach", "probe-local-window"
   ]
 }

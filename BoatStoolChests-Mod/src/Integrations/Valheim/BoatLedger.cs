@@ -20,6 +20,15 @@ internal static class BoatLedger
 {
     private static readonly Dictionary<ZDOID, int> ShownHash = new();
 
+    /// A new world (or relog): ship ids of the old session are meaningless (their hash needs the old session's user
+    /// table), so everything watched is forgotten.
+    internal static void ResetForWorld()
+    {
+        int forgotten = ShownHash.Count;
+        ShownHash.Clear();
+        ModLog.Verbose($"BoatLedger.ResetForWorld: {forgotten} ships forgotten");
+    }
+
     /// The ship is watched from now on; a boat the journal does not know yet is recorded as it is.
     internal static void Track(ZDO ship)
     {

@@ -17,12 +17,20 @@ internal sealed class SeatWatcher : MonoBehaviour
     private const float Interval = 0.5f;
     private float _next;
     private int _seated;
+    private ZDOMan _world;
 
     private void Update()
     {
         if (Time.time >= _next && ZNet.instance != null && ZNet.instance.IsServer() && ZDOMan.instance != null)
         {
             _next = Time.time + Interval;
+            if (_world != ZDOMan.instance)
+            {
+                _world = ZDOMan.instance;
+                BoatLedger.ResetForWorld();
+                VanillaChestViews.ResetForWorld();
+            }
+
             _seated = 0;
             BoatLedger.Poll();
             foreach (ZNetPeer peer in ZNet.instance.GetPeers())

@@ -43,6 +43,15 @@ internal static class VanillaChestViews
         ModLog.Verbose($"VanillaChestViews.ClearForced: {count} forced views removed");
     }
 
+    /// A new world (or relog): remembered seats hold ship ids of the old session; forget them.
+    internal static void ResetForWorld()
+    {
+        int forgotten = Remembered.Count;
+        Remembered.Clear();
+        _handledMsg = 0;
+        ModLog.Verbose($"VanillaChestViews.ResetForWorld: {forgotten} remembered seats forgotten");
+    }
+
     /// True when the routed RPC was an open request of a boat chest that the server answered itself (skip vanilla).
     internal static bool Intercept(ZRoutedRpc.RoutedRPCData data)
     {
