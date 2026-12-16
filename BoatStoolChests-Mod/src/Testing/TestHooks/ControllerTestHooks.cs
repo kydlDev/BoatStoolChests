@@ -103,6 +103,28 @@ internal static class ControllerTestHooks
         return saved ? "snapshot ok" : "FAIL: no controller or save failed";
     }
 
+    /// How the boat's own chest is stored: "containers 1, own ZNetView False, same ZDO as ship True, rootOverride
+    /// True".
+    [TestHook("BoatStoolChests.ctrl.probeBoatChest")]
+    private static string ProbeBoatChest(GameObject ship)
+    {
+        ZNetView shipView = ship != null ? ship.GetComponent<ZNetView>() : null;
+        Container[] containers = ship != null ? ship.GetComponentsInChildren<Container>(true) : new Container[0];
+        string detail = string.Join("; ", containers.Select(c =>
+        {
+            ZNetView own = c.GetComponent<ZNetView>();
+            ZNetView root = c.m_rootObjectOverride != null ? c.m_rootObjectOverride.GetComponent<ZNetView>() : null;
+            ZNetView used = root != null ? root : own;
+            return
+                $"{c.name} {c.m_width}x{c.m_height} ownView {own != null} " +
+                $"rootOverride {c.m_rootObjectOverride != null} " +
+                $"sameZdoAsShip {used != null && shipView != null && used.GetZDO() == shipView.GetZDO()}";
+        }));
+        string result = $"containers {containers.Length}: {detail}";
+        ModLog.Verbose($"ControllerTestHooks.ProbeBoatChest: {result}");
+        return result;
+    }
+
     /// Breaks the ship the way the game does when its last piece is gone: "destroyed".
     [TestHook("BoatStoolChests.ctrl.destroyShip")]
     private static string DestroyShip(GameObject ship)

@@ -25,6 +25,7 @@
     "chests-relog",
     "repack-closed",
     "boat-break",
-    "sea-trial"
+    "sea-trial",
+    "probe-boat-chest", "probe-crate-follow"
   ]
 }
