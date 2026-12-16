@@ -16,55 +16,129 @@ namespace BoatStoolChests.Testing.TestHooks;
 internal static class SeaTestHooks
 {
     private const float Deep = 8f;
+    private const int MaxSpots = 8;
+    private static readonly List<Vector3> Spots = new();
     private static Vector3 _mark;
+    private static int _spot = -1;
 
-    /// Teleports the player to the nearest deep water within 3 km: "teleporting to x,z" or a FAIL text.
-    [TestHook("BoatStoolChests.sea.go")]
-    private static string Go()
+    /// Forgets the water spots found so far: "reset".
+    [TestHook("BoatStoolChests.sea.reset")]
+    private static string Reset()
+    {
+        Spots.Clear();
+        _spot = -1;
+        ModLog.Verbose("SeaTestHooks.Reset: spots cleared, returns reset");
+        return "reset";
+    }
+
+    /// Brings the player to deep water. Call it again until it says "at sea": it teleports to the next spot while the
+    /// ground under the player is not deep water (what the world generator promised can differ from the loaded ground).
+    [TestHook("BoatStoolChests.sea.seek")]
+    private static string Seek()
     {
         Player player = Player.m_localPlayer;
         string result = "FAIL: no player or no zone system";
         if (player != null && ZoneSystem.instance != null)
         {
             float water = ZoneSystem.instance.m_waterLevel;
-            Vector3 origin = player.transform.position;
-            result = "FAIL: no deep water within 3000 m";
-            for (float radius = 150f; radius <= 3000f && result.StartsWith("FAIL"); radius += 150f)
+            if (Spots.Count == 0 && _spot < 0)
             {
-                for (int step = 0; step < 16 && result.StartsWith("FAIL"); step++)
+                FindSpots(player.transform.position, water);
+            }
+
+            bool deep = ZoneSystem.instance.GetGroundHeight(player.transform.position) < water - Deep;
+            if (player.IsTeleporting())
+            {
+                result = "moving";
+            }
+            else if (deep && _spot >= 0)
+            {
+                result = "at sea";
+            }
+            else if (_spot + 1 < Spots.Count)
+            {
+                _spot++;
+                player.TeleportTo(Spots[_spot], Quaternion.identity, true);
+                result = $"moving to spot {_spot} of {Spots.Count}";
+            }
+            else
+            {
+                result = $"FAIL: no deep water (tried {Spots.Count} spots)";
+            }
+        }
+
+        ModLog.Verbose($"SeaTestHooks.Seek: {result}");
+        return result;
+    }
+
+    /// Puts the player on the ship's deck: "aboard".
+    [TestHook("BoatStoolChests.sea.board")]
+    private static string Board(GameObject ship)
+    {
+        Player player = Player.m_localPlayer;
+        Ship boat = ship != null ? ship.GetComponent<Ship>() : null;
+        string result = "FAIL: no ship or player";
+        if (player != null && boat != null)
+        {
+            result = boat.IsPlayerInBoat(player) ? "aboard" : "boarding";
+            if (result == "boarding" && !player.IsTeleporting())
+            {
+                player.TeleportTo(ship.transform.position + Vector3.up * 1.5f, ship.transform.rotation, false);
+            }
+        }
+
+        ModLog.Verbose($"SeaTestHooks.Board: {result}");
+        return result;
+    }
+
+    /// Sails the way a player does at the helm: forward, and forward again for more speed: "sailing".
+    [TestHook("BoatStoolChests.sea.sail")]
+    private static string Sail(GameObject ship)
+    {
+        Ship boat = ship != null ? ship.GetComponent<Ship>() : null;
+        if (boat != null)
+        {
+            boat.Forward();
+            boat.Forward();
+        }
+
+        ModLog.Verbose($"SeaTestHooks.Sail: returns {boat != null}");
+        return boat != null ? "sailing" : "FAIL: no ship";
+    }
+
+    /// Stops the boat at the helm: "stopped".
+    [TestHook("BoatStoolChests.sea.stop")]
+    private static string Stop(GameObject ship)
+    {
+        Ship boat = ship != null ? ship.GetComponent<Ship>() : null;
+        if (boat != null)
+        {
+            boat.Backward();
+            boat.Backward();
+            boat.Backward();
+        }
+
+        ModLog.Verbose($"SeaTestHooks.Stop: returns {boat != null}");
+        return boat != null ? "stopped" : "FAIL: no ship";
+    }
+
+    private static void FindSpots(Vector3 origin, float water)
+    {
+        for (float radius = 150f; radius <= 3000f && Spots.Count < MaxSpots; radius += 150f)
+        {
+            for (int step = 0; step < 16 && Spots.Count < MaxSpots; step++)
+            {
+                float angle = step * Mathf.PI / 8f;
+                var at = new Vector3(origin.x + Mathf.Cos(angle) * radius, 0f, origin.z + Mathf.Sin(angle) * radius);
+                if (ZoneSystem.instance.GetGroundHeight(at) < water - Deep - 6f)
                 {
-                    float angle = step * Mathf.PI / 8f;
-                    var at = new Vector3(origin.x + Mathf.Cos(angle) * radius, 0f,
-                        origin.z + Mathf.Sin(angle) * radius);
-                    if (ZoneSystem.instance.GetGroundHeight(at) < water - Deep)
-                    {
-                        at.y = water + 3f;
-                        player.TeleportTo(at, Quaternion.identity, true);
-                        result = $"teleporting to {at.x:0},{at.z:0}";
-                    }
+                    at.y = water + 3f;
+                    Spots.Add(at);
                 }
             }
         }
 
-        ModLog.Verbose($"SeaTestHooks.Go: {result}");
-        return result;
-    }
-
-    /// "at sea" once the teleport is over and the water under the player is deep.
-    [TestHook("BoatStoolChests.sea.arrived")]
-    private static string Arrived()
-    {
-        Player player = Player.m_localPlayer;
-        bool there = player != null && !player.IsTeleporting() && ZoneSystem.instance != null &&
-                     ZoneSystem.instance.GetGroundHeight(player.transform.position) <
-                     ZoneSystem.instance.m_waterLevel - Deep;
-        string where = player != null && ZoneSystem.instance != null
-            ? $"teleporting {player.IsTeleporting()}, at {player.transform.position}, ground " +
-              $"{ZoneSystem.instance.GetGroundHeight(player.transform.position):0.0}, " +
-              $"water {ZoneSystem.instance.m_waterLevel}"
-            : "no player";
-        ModLog.Verbose($"SeaTestHooks.Arrived: {where}, returns {there}");
-        return there ? "at sea" : "not yet";
+        ModLog.Verbose($"SeaTestHooks.FindSpots: returns {Spots.Count} spots");
     }
 
     /// Remembers where the ship is now: "marked".
