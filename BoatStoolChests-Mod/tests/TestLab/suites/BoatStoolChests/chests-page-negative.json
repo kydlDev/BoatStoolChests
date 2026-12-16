@@ -15,5 +15,8 @@
     { "do": "check", "check": "screenText", "contains": "Stand or sit on a Karve", "label": "asks for the wrong page's text" },
     { "do": "hook", "name": "kc.hubClose" },
     { "do": "cleanArena" }
+  ],
+  "asserts": [
+    { "check": "noErrors", "source": "BoatStoolChests" }
   ]
 }
