@@ -4,6 +4,7 @@
   "timeout": 120,
   "steps": [
     { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "hook", "name": "BoatStoolChests.s1.unforce", "expect": "unforced" },
     { "do": "peerJoin", "proxy": false },
     { "do": "spawn", "prefab": "Karve", "dz": 6, "owner": "me", "as": "ship" },
     { "do": "wait", "seconds": 3 },
@@ -15,6 +16,7 @@
     { "do": "hook", "name": "BoatStoolChests.s1.state", "args": { "ship": "ship" },
       "contains": "shown 1 | view Wood 7 | boat Stone 3", "label": "her boat chest shows stool 0" },
     { "do": "peerLeave" },
+    { "do": "hook", "name": "BoatStoolChests.s1.unforce", "expect": "unforced" },
     { "do": "cleanArena" }
   ],
   "asserts": [

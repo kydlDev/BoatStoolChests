@@ -4,6 +4,7 @@
   "timeout": 120,
   "steps": [
     { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "hook", "name": "BoatStoolChests.s1.unforce", "expect": "unforced" },
     { "do": "spawn", "prefab": "Karve", "dz": 6, "owner": "me", "as": "ship" },
     { "do": "wait", "seconds": 3 },
     { "do": "hook", "name": "BoatStoolChests.s1.fill", "args": { "ship": "ship" }, "expect": "filled" },
@@ -22,6 +23,7 @@
     { "do": "hook", "name": "BoatStoolChests.s1.state", "args": { "ship": "ship" }, "contains": "shown 0 | view Stone 3",
       "label": "used once: the next open is the boat chest" },
     { "do": "hook", "name": "BoatStoolChests.s1.close", "expect": "closed" },
+    { "do": "hook", "name": "BoatStoolChests.s1.unforce", "expect": "unforced" },
     { "do": "cleanArena" }
   ],
   "asserts": [

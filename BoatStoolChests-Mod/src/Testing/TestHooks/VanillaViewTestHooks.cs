@@ -165,4 +165,13 @@ internal static class VanillaViewTestHooks
         ModLog.Verbose($"VanillaViewTestHooks.Pack: {count} {prefab}, returns {package.Size()} bytes");
         return package.GetArray();
     }
+
+    /// Forgets every forced view (a test that forced views ends with this): "unforced".
+    [TestHook("BoatStoolChests.s1.unforce")]
+    private static string Unforce()
+    {
+        VanillaChestViews.ClearForced();
+        ModLog.Verbose("VanillaViewTestHooks.Unforce: returns unforced");
+        return "unforced";
+    }
 }
