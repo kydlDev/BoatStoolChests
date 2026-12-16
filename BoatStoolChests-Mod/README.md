@@ -8,8 +8,7 @@ overview that shows every chest of the boat as one inventory. **In development, 
   Plain **E** still sits down as usual.
 - **Own lock per chest.** Only one player can have a given chest open at a time, but two players can use two different
   stool chests of the same boat together.
-- **Mast overview.** Shows the boat chest and all stool chests of the boat as one unified inventory. It needs every
-  chest to be free, so it cannot open while someone has a single chest open.
+- **Mast overview.** Shows the boat chest and all stool chests of the boat as one unified inventory. It opens at any time, even while another player has a stool chest open; every move is applied to the stored items right away.
 - **Size follows the boat.** A stool chest is 5x2 slots, or the size of the boat's own chest when that is bigger
   (at most 8 columns).
 - **Works at any speed**, also while the boat sails at full speed.
