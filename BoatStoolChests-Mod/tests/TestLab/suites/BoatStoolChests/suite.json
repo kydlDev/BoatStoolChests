@@ -19,6 +19,7 @@
     "overflow-hidden-slots",
     "overflow-relog",
     "stow-prototype",
-    "boat-id"
+    "boat-id",
+    "chest-size"
   ]
 }
