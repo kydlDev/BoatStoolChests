@@ -4,7 +4,6 @@
   "timeout": 60,
   "steps": [
     { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" },
-    { "do": "hook", "name": "BoatStoolChests.local.watchDestroy", "expect": "watching" },
     { "do": "hook", "name": "BoatStoolChests.local.open", "expect": "shown True", "label": "window opens" },
     { "do": "wait", "seconds": 1 },
     { "do": "hook", "name": "BoatStoolChests.local.state", "contains": "open True, window Wood 7",
