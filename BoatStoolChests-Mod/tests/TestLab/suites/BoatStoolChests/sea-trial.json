@@ -20,7 +20,7 @@
         "expect": "0 chests, 0 items" }, "timeout": 30, "label": "chests are stowed while the boat sails" },
     { "do": "hook", "name": "BoatStoolChests.ctrl.journal", "args": { "ship": "ship" },
       "expect": "journal has stool 0 with 3 cells" },
-    { "do": "wait", "seconds": 12 },
+    { "do": "wait", "seconds": 25 },
     { "do": "hook", "name": "BoatStoolChests.sea.stop", "args": { "ship": "ship" }, "expect": "stopped" },
     { "do": "hook", "name": "BoatStoolChests.sea.brake", "args": { "ship": "ship" }, "expect": "braked" },
     { "do": "wait", "seconds": 1 },
@@ -40,4 +40,5 @@
     { "check": "noErrors", "source": "KydlCore" }
   ]
 }
+
 
