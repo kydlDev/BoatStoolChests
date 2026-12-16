@@ -1,0 +1,33 @@
+{
+  "name": "sea-trial",
+  "description": "D-015: on real deep water the chests are stowed while the Karve sails and placed at the stools again when it rests",
+  "timeout": 420,
+  "steps": [
+    { "do": "hook", "name": "BoatStoolChests.sea.go", "regex": "^teleporting to", "label": "find deep water" },
+    { "do": "wait", "until": { "check": "hook", "name": "BoatStoolChests.sea.arrived", "expect": "at sea" }, "timeout": 90 },
+    { "do": "wait", "seconds": 3 },
+    { "do": "spawn", "prefab": "Karve", "dz": 8, "owner": "me", "as": "ship" },
+    { "do": "wait", "until": { "check": "hook", "name": "BoatStoolChests.ctrl.chestsNear", "args": { "ship": "ship" },
+        "expect": "3 chests, 0 items" }, "timeout": 60 },
+    { "do": "hook", "name": "BoatStoolChests.ctrl.fillFirst", "args": { "ship": "ship" }, "expect": "filled" },
+    { "do": "hook", "name": "BoatStoolChests.sea.mark", "args": { "ship": "ship" }, "expect": "marked" },
+    { "do": "hook", "name": "BoatStoolChests.sea.push", "args": { "ship": "ship", "speed": 6 }, "expect": "pushed" },
+    { "do": "wait", "until": { "check": "hook", "name": "BoatStoolChests.ctrl.chestsNear", "args": { "ship": "ship" },
+        "expect": "0 chests, 0 items" }, "timeout": 20, "label": "chests are stowed while the boat sails" },
+    { "do": "hook", "name": "BoatStoolChests.ctrl.journal", "args": { "ship": "ship" },
+      "expect": "journal has stool 0 with 3 cells" },
+    { "do": "wait", "until": { "check": "hook", "name": "BoatStoolChests.ctrl.chestsNear", "args": { "ship": "ship" },
+        "expect": "3 chests, 3 items" }, "timeout": 120, "label": "chests come back when the boat rests" },
+    { "do": "hook", "name": "BoatStoolChests.sea.moved", "args": { "ship": "ship" }, "regex": "^moved ([1-9][0-9]) m$",
+      "label": "the boat really sailed away" },
+    { "do": "hook", "name": "BoatStoolChests.sea.chestsAtStools", "args": { "ship": "ship" },
+      "regex": "^3 chests within 1 m of their stools", "label": "each chest is at its stool" },
+    { "do": "hook", "name": "BoatStoolChests.ctrl.removeChests", "args": { "ship": "ship" }, "expect": "removed 3" },
+    { "do": "cleanArena" }
+  ],
+  "asserts": [
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    { "check": "noErrors", "source": "BoatStoolChests" },
+    { "check": "noErrors", "source": "KydlCore" }
+  ]
+}
