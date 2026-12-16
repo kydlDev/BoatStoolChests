@@ -1,0 +1,20 @@
+{
+  "name": "probe-seat",
+  "description": "Finding S1: when a player sits on a stool, the player ZDO links to the ship and names the attach joint, so the server knows which stool",
+  "timeout": 120,
+  "steps": [
+    { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "spawn", "prefab": "Karve", "dz": 6, "owner": "me", "as": "ship" },
+    { "do": "wait", "seconds": 3 },
+    { "do": "hook", "name": "BoatStoolChests.seat.sit", "args": { "ship": "ship", "index": 1 }, "contains": "attached True", "label": "sit on stool 1" },
+    { "do": "wait", "seconds": 2 },
+    { "do": "hook", "name": "BoatStoolChests.seat.zdo", "args": { "ship": "ship" }, "contains": "parent ship True", "label": "player ZDO links to the ship" },
+    { "do": "hook", "name": "BoatStoolChests.seat.sit", "args": { "ship": "ship", "index": 2 }, "contains": "attached True", "label": "sit on stool 2" },
+    { "do": "wait", "seconds": 2 },
+    { "do": "hook", "name": "BoatStoolChests.seat.zdo", "args": { "ship": "ship" }, "contains": "parent ship True", "label": "second stool" },
+    { "do": "cleanArena" }
+  ],
+  "asserts": [
+    { "check": "noErrors", "source": "BoatStoolChests" }
+  ]
+}
