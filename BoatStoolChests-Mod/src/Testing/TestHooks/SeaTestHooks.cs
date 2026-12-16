@@ -94,19 +94,27 @@ internal static class SeaTestHooks
         return result;
     }
 
-    /// Sails the way a player does at the helm: forward, and forward again for more speed: "sailing".
+    /// Sails the way a player does at the helm. Call it until it says "sailing": it pushes the helm forward while the
+    /// hull is slower than 0.5 m/s, and reports "sailing" once it is faster.
     [TestHook("BoatStoolChests.sea.sail")]
     private static string Sail(GameObject ship)
     {
         Ship boat = ship != null ? ship.GetComponent<Ship>() : null;
-        if (boat != null)
+        Rigidbody body = ship != null ? ship.GetComponent<Rigidbody>() : null;
+        string result = "FAIL: no ship";
+        if (boat != null && body != null)
         {
-            boat.Forward();
-            boat.Forward();
+            bool moving = body.velocity.magnitude > 0.5f;
+            if (!moving)
+            {
+                boat.Forward();
+            }
+
+            result = moving ? "sailing" : "starting";
         }
 
-        ModLog.Verbose($"SeaTestHooks.Sail: returns {boat != null}");
-        return boat != null ? "sailing" : "FAIL: no ship";
+        ModLog.Verbose($"SeaTestHooks.Sail: returns {result}");
+        return result;
     }
 
     /// Stops the boat at the helm: "stopped".
