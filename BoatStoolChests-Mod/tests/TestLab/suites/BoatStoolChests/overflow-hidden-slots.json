@@ -1,0 +1,34 @@
+{
+  "name": "overflow-hidden-slots",
+  "description": "D-007: a vanilla wood chest keeps items outside its 5x2 grid through load, a save and Take All",
+  "timeout": 90,
+  "steps": [
+    { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "spawn", "prefab": "piece_chest_wood", "dz": 3, "owner": "me", "as": "chest" },
+    { "do": "wait", "seconds": 2 },
+    { "do": "hook", "name": "BoatStoolChests.overflow.fill", "args": { "chest": "chest" },
+      "contains": "wrote 5 items", "label": "five items written, two beyond the width and one below the height" },
+    { "do": "wait", "until": { "check": "hook", "name": "BoatStoolChests.overflow.loaded", "args": { "chest": "chest" },
+        "expect": "5 items, grid 5x4" }, "timeout": 8 },
+    { "do": "hook", "name": "BoatStoolChests.overflow.zdoItems", "args": { "chest": "chest" },
+      "expect": "5 items", "label": "all five are in the saved data" },
+    { "do": "hook", "name": "BoatStoolChests.overflow.removeOne", "args": { "chest": "chest", "prefab": "Wood" },
+      "expect": "removed Wood", "label": "remove one visible item" },
+    { "do": "wait", "until": { "check": "hook", "name": "BoatStoolChests.overflow.zdoItems", "args": { "chest": "chest" },
+        "expect": "4 items" }, "timeout": 8 },
+    { "do": "hook", "name": "BoatStoolChests.overflow.takeAll", "args": { "chest": "chest" },
+      "expect": "asked", "label": "press Take All" },
+    { "do": "wait", "until": { "check": "hasItem", "prefab": "Coal", "count": 1 }, "timeout": 10 },
+    { "do": "check", "check": "hasItem", "prefab": "Flint", "count": 1, "label": "Flint (beyond the width) taken" },
+    { "do": "check", "check": "hasItem", "prefab": "Coal", "count": 1, "label": "Coal (beyond the width) taken" },
+    { "do": "check", "check": "hasItem", "prefab": "Stone", "count": 1, "label": "Stone (below the height) taken" },
+    { "do": "check", "check": "hasItem", "prefab": "Resin", "count": 1, "label": "Resin (visible) taken" },
+    { "do": "check", "check": "noItem", "prefab": "Wood", "label": "Wood was removed before" },
+    { "do": "cleanArena" }
+  ],
+  "asserts": [
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    { "check": "noErrors", "source": "BoatStoolChests" },
+    { "check": "noErrors", "source": "KydlCore" }
+  ]
+}
