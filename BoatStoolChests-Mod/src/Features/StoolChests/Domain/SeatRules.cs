@@ -7,7 +7,7 @@ namespace BoatStoolChests.Features.StoolChests.Domain;
 
 /// <summary>
 ///     Idea S1 (D-022): a seated player's ZDO links to the ship and holds the seat position on the ship. The seat is
-///     the nearest stool or mast seat within <see cref="MaxDistance" />. Pure: positions are plain floats.
+///     the nearest stool or mast seat within MaxDistance. Pure: positions are plain floats.
 /// </summary>
 internal static class SeatRules
 {
@@ -15,9 +15,7 @@ internal static class SeatRules
     internal const int None = -1;
     internal const int Mast = -2;
 
-    /// The stool index (0 based), <see cref="Mast" />
-    /// or <see cref="None" />
-    /// for the position on the ship.
+    /// The stool index (0 based), Mast or None for the position on the ship.
     internal static int Pick(Point at, IReadOnlyList<Point> stools, IReadOnlyList<Point> masts)
     {
         int seat = None;

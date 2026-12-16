@@ -15,11 +15,18 @@
     { "do": "hook", "name": "BoatStoolChests.local.state",
       "regex": "^open True, window Stone 2 Wood 7, changes [1-9]\\d*, callback Stone 2 Wood 7, networked False",
       "label": "the change reached the callback; the window was never sent to the network" },
+    { "do": "hook", "name": "BoatStoolChests.local.grid", "contains": "grid", "label": "what the grid draws" },
     { "do": "pressKey", "key": "PageUp", "label": "GameProbe picture of the local window" },
     { "do": "wait", "seconds": 3 },
     { "do": "hook", "name": "BoatStoolChests.local.close", "expect": "closed" },
     { "do": "wait", "seconds": 1 },
     { "do": "hook", "name": "BoatStoolChests.local.gone", "expect": "window gone True, closes 1", "label": "closing removed the window" },
+    { "do": "use", "block": "boatFilled" },
+    { "do": "hook", "name": "BoatStoolChests.s1.openLocal", "args": { "ship": "ship" }, "expect": "opened", "label": "the vanilla boat chest for comparison" },
+    { "do": "wait", "seconds": 2 },
+    { "do": "pressKey", "key": "PageUp", "label": "GameProbe picture of the vanilla boat chest (icons for comparison)" },
+    { "do": "wait", "seconds": 3 },
+    { "do": "hook", "name": "BoatStoolChests.s1.close", "expect": "closed" },
     { "do": "cleanArena" }
   ],
   "asserts": [

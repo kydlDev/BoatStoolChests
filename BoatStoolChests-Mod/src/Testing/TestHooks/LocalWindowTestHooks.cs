@@ -146,4 +146,21 @@ internal static class LocalWindowTestHooks
                         Environment.StackTrace);
         }
     }
+
+    /// What the game's container grid draws right now: "grid 5x2, cells 10, icons 2, container Stool chest".
+    [TestHook("BoatStoolChests.local.grid")]
+    private static string Grid()
+    {
+        var grid = (InventoryGrid)AccessTools.Field(typeof(InventoryGui), "m_containerGrid")
+            .GetValue(InventoryGui.instance);
+        var elements = (List<InventoryElement>)AccessTools.Field(typeof(InventoryGrid), "m_elements")
+            .GetValue(grid);
+        int icons = elements.Count(e => e.m_icon != null && e.m_icon.enabled && e.m_icon.sprite != null);
+        Inventory inventory = grid.GetInventory();
+        string result =
+            $"grid {inventory?.GetWidth()}x{inventory?.GetHeight()}, cells {elements.Count}, icons {icons}, " +
+            $"active {grid.gameObject.activeInHierarchy}";
+        ModLog.Verbose($"LocalWindowTestHooks.Grid: returns {result}");
+        return result;
+    }
 }
