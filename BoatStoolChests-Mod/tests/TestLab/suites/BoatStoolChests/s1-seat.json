@@ -3,6 +3,7 @@
   "description": "D-022 without forced views: the player sits on a stool and opens the boat chest (a stool chest is shown), then sits at the mast (the overview is shown)",
   "timeout": 120,
   "steps": [
+    { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" },
     {
       "do": "use",
       "block": "boatFilled"

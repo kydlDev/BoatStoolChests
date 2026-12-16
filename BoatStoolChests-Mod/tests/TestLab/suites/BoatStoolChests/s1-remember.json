@@ -3,6 +3,7 @@
   "description": "D-023: sit on a stool, stand up, open the boat chest: the stool chest opens once; the next open shows the boat chest again",
   "timeout": 120,
   "steps": [
+    { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" },
     {
       "do": "use",
       "block": "boatFilled"

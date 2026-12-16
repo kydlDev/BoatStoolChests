@@ -119,7 +119,9 @@ internal static class LocalChestWindow
     /// Called by the follower when the game closed the window (Esc, Tab, another chest).
     internal static void ClosedByGame()
     {
-        ModLog.Verbose("LocalChestWindow.ClosedByGame: the game hid the window, removing it");
+        ModLog.Verbose(
+            $"LocalChestWindow.ClosedByGame: the game hid the window of {(Chest != null ? Chest.m_name : "none")}, " +
+            $"removing it");
         Close();
     }
 }
@@ -148,5 +150,10 @@ internal sealed class LocalChestFollower : MonoBehaviour
         }
 
         ModLog.Every("LocalChestFollower.Update", 5f, $"LocalChestFollower.Update: open {open}, seen open {_seenOpen}");
+    }
+
+    private void OnDestroy()
+    {
+        ModLog.Verbose($"LocalChestFollower.OnDestroy: seen open {_seenOpen}, by {Environment.StackTrace}");
     }
 }

@@ -3,6 +3,7 @@
   "description": "D-025: items that leave the shown chest legitimately (a crafting mod pulling without a window, like AzuCraftyBoxes; a player taking them through the window) are recorded, nothing is restorable and a restore gives nothing back",
   "timeout": 120,
   "steps": [
+    { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" },
     {
       "do": "use",
       "block": "boatFilled"

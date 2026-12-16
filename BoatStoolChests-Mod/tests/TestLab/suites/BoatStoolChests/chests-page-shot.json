@@ -3,6 +3,7 @@
   "description": "Visual approval (rule 52): the F6 Chests page while the player stands on a filled Karve, as host (admin buttons shown)",
   "timeout": 60,
   "steps": [
+    { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" },
     {
       "do": "use",
       "block": "boatFilled"
