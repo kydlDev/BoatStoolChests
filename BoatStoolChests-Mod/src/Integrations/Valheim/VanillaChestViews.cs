@@ -22,6 +22,7 @@ internal static class VanillaChestViews
     private static readonly int RequestOpenHash = "RPC_RequestOpen".GetStableHashCode();
     private static readonly Dictionary<long, int> Forced = new();
     private static readonly Dictionary<int, ShipLayout> Layouts = new();
+    private static readonly Dictionary<long, SeatMemory> Remembered = new();
     private static long _handledMsg;
 
     /// Set while the stool chests feature runs.
@@ -107,27 +108,51 @@ internal static class VanillaChestViews
         ModLog.Verbose($"VanillaChestViews.GrantLater: sender {sender}, ship {ship}, granted {free}");
     }
 
-    /// The view the sender should see: forced by a test, else from the seat the sender's player sits on.
+    /// The view the sender should see: forced by a test, else the seat now, else the seat left less than a minute ago.
     private static int ViewFor(long sender, ZDO ship, ShipLayout layout)
     {
-        int view = BoatSlots.ShowsBoat;
+        int view;
         if (Forced.TryGetValue(sender, out int forced))
         {
             view = forced;
         }
         else
         {
-            ZDO player = PlayerZdo(sender);
-            if (player != null && player.GetConnectionZDOID(ZDOExtraData.ConnectionType.SyncTransform) == ship.m_uid)
-            {
-                Vector3 at = player.GetVec3(ZDOVars.s_relPosHash, Vector3.zero);
-                int seat = SeatRules.Pick(new Point(at.x, at.y, at.z), layout.Stools, layout.Masts);
-                view = seat == SeatRules.Mast ? BoatSlots.ShowsMast : seat + 1;
-            }
+            int seated = SeatView(PlayerZdo(sender), ship, layout);
+            bool known = Remembered.TryGetValue(sender, out SeatMemory memory) && memory.Ship == ship.m_uid;
+            view = ViewChoice.Pick(seated, known ? memory.View : ViewChoice.NoView,
+                known ? Time.time - memory.Time : -1f);
+            Remembered.Remove(sender);
         }
 
         ModLog.Verbose($"VanillaChestViews.ViewFor: sender {sender}, returns view {view}");
         return view;
+    }
+
+    /// The seat view (k + 1 stool k, -1 mast) of the player on this ship; ViewChoice.NoView when not seated on it.
+    internal static int SeatView(ZDO player, ZDO ship, ShipLayout layout)
+    {
+        int view = ViewChoice.NoView;
+        if (player != null && ship != null && layout != null &&
+            player.GetConnectionZDOID(ZDOExtraData.ConnectionType.SyncTransform) == ship.m_uid)
+        {
+            Vector3 at = player.GetVec3(ZDOVars.s_relPosHash, Vector3.zero);
+            int seat = SeatRules.Pick(new Point(at.x, at.y, at.z), layout.Stools, layout.Masts);
+            if (seat != SeatRules.None)
+            {
+                view = seat == SeatRules.Mast ? BoatSlots.ShowsMast : seat + 1;
+            }
+        }
+
+        ModLog.Verbose($"VanillaChestViews.SeatView: returns {view}");
+        return view;
+    }
+
+    /// SeatWatcher saw the player on a seat of the ship (refreshed while seated, so the age counts from standing up).
+    internal static void RememberSeat(long peer, ZDOID ship, int view)
+    {
+        Remembered[peer] = new SeatMemory(ship, view, Time.time);
+        ModLog.Verbose($"VanillaChestViews.RememberSeat: peer {peer}, ship {ship}, view {view}");
     }
 
     private static ZDO PlayerZdo(long sender)
@@ -260,4 +285,20 @@ internal sealed class ShipLayout
         ModLog.Verbose($"ShipLayout.Seat: {chair.name}, returns {point}");
         return point;
     }
+}
+
+/// <summary>The last seat a player was seen on: ship, view and time (D-023).</summary>
+internal readonly struct SeatMemory
+{
+    internal SeatMemory(ZDOID ship, int view, float time)
+    {
+        Ship = ship;
+        View = view;
+        Time = time;
+        ModLog.Verbose($"SeatMemory: ship {ship}, view {view}, time {time}");
+    }
+
+    internal ZDOID Ship { get; }
+    internal int View { get; }
+    internal float Time { get; }
 }

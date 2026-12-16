@@ -73,4 +73,28 @@ public class SlotPlanTests
     {
         Assert.That(SlotPlan.Distribute(new[] { Item("Wood", 1) }, new SlotSize[0]), Is.Empty);
     }
+
+    [Test]
+    public void Choice_SeatedViewWins()
+    {
+        Assert.That(ViewChoice.Pick(2, 3, 1f), Is.EqualTo(2));
+    }
+
+    [Test]
+    public void Choice_FreshRememberedSeatIsUsedWhenStanding()
+    {
+        Assert.That(ViewChoice.Pick(ViewChoice.NoView, 3, 30f), Is.EqualTo(3));
+    }
+
+    [Test]
+    public void Choice_OldRememberedSeatFallsBackToTheBoatChest()
+    {
+        Assert.That(ViewChoice.Pick(ViewChoice.NoView, 3, 61f), Is.EqualTo(0));
+    }
+
+    [Test]
+    public void Choice_NothingKnownIsTheBoatChest()
+    {
+        Assert.That(ViewChoice.Pick(ViewChoice.NoView, ViewChoice.NoView, 0f), Is.EqualTo(0));
+    }
 }

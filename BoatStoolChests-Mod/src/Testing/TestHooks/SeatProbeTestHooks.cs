@@ -64,4 +64,19 @@ internal static class SeatProbeTestHooks
         ModLog.Verbose($"SeatProbeTestHooks.Zdo: returns {result}");
         return result;
     }
+
+    /// The local player stands up from the seat: "standing, attached False".
+    [TestHook("BoatStoolChests.seat.stand")]
+    private static string Stand()
+    {
+        Player player = Player.m_localPlayer;
+        if (player != null && player.IsAttached())
+        {
+            player.AttachStop();
+        }
+
+        string result = $"standing, attached {player != null && player.IsAttached()}";
+        ModLog.Verbose($"SeatProbeTestHooks.Stand: returns {result}");
+        return result;
+    }
 }

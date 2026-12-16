@@ -7,12 +7,12 @@ using UnityEngine;
 namespace BoatStoolChests.Testing.TestHooks;
 
 /// <summary>
-///     Finding for D-022: a seated player must reach the boat chest with the normal interact range (5 m from the eye).
-///     Reads the boat prefabs only, so no ship has to be spawned.
+///     Finding for D-022 / D-023: a seated player must reach the boat chest with the normal interact range (5 m from
+///     the eye) and stay within the inventory's auto-close distance (4 m from the player). Reads the boat prefabs only.
 /// </summary>
 internal static class ReachProbeTestHooks
 {
-    /// "Karve: seat 1.2 1.9 2.0 mast 1.0 | ..." distances from every seat (plus 1.6 m eye height) to the chest.
+    /// "Karve: s4.8/4.5 ..." per seat: eye to chest centre / seat to chest centre.
     [TestHook("BoatStoolChests.reach.boats")]
     private static string Boats()
     {
@@ -28,13 +28,13 @@ internal static class ReachProbeTestHooks
         string text = $"{name}: no prefab or chest";
         if (chest != null)
         {
-            Vector3 target = chest.transform.position;
+            Vector3 near = chest.transform.position;
             string seats = string.Join(" ", prefab.GetComponentsInChildren<Chair>(true).Select(c =>
             {
-                Vector3 eye = (c.m_attachPoint != null ? c.m_attachPoint : c.transform).position + Vector3.up * 1.6f;
-                Vector3 near = target;
                 Vector3 feet = (c.m_attachPoint != null ? c.m_attachPoint : c.transform).position;
-                return $"{(c.m_name == "$piece_stool" ? "s" : c.name)}{Vector3.Distance(eye, near):F1}/{Vector3.Distance(feet, near):F1}";
+                Vector3 eye = feet + Vector3.up * 1.6f;
+                string seat = c.m_name == "$piece_stool" ? "s" : c.name;
+                return $"{seat}{Vector3.Distance(eye, near):F1}/{Vector3.Distance(feet, near):F1}";
             }));
             text = $"{name}: {seats}";
         }
