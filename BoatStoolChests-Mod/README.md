@@ -36,12 +36,12 @@ overview that shows every chest of the boat as one inventory. **In development, 
 Edits to the file are picked up while the game runs.
 
 ## Multiplayer
-With the mod **only on the server**, every player (also console players and players without the mod) gets the stool chests: sit on a stool and open the boat chest, and it shows that stool's chest. Sit at the mast and open the boat chest for the overview of all chests. Only one such player per boat can have the boat chest open at a time, and the chest shows in the boat chest's width.
+With the mod **only on the server**, every player (also console players and players without the mod) gets the stool chests: sit on a stool and open the boat chest, and it shows that stool's chest. Sit at the mast and open the boat chest for the overview of all chests. A stool too far from the boat chest: sit on it, stand up and open the boat chest within a minute; it shows that stool's chest once. Only one such player per boat can have the boat chest open at a time, and the chest shows in the boat chest's width.
 
 With the mod on the server **and** your PC you also get Shift+E on the stools and the mast overview without sitting down (in development).
 
 ## Limitations
-- Without the mod on your PC you open the stool chests through the boat chest, so you must be within normal reach of it (5 m). On the Karve every seat is in reach; on the Longship 3 of the 5 stools are too far, on the Ashlands longship 10 of the 17 stools and the mast.
+- Without the mod on your PC you open the stool chests through the boat chest. The game closes a chest window when you are more than 4 m away, so only some seats can open it directly (Karve: 2 stools and the mast; Longship: 2 stools; Ashlands longship: 6 stools). For the others, sit on the stool, stand up and open the boat chest within a minute.
 - Without the mod on your PC only one player per boat can use the boat chest at a time, and it shows in the boat chest's width.
 
 ## Bug reports
