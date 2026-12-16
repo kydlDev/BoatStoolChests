@@ -1,0 +1,112 @@
+// ChestRepack.cs - pure rule that tidies a chest when it is closed: merge partial stacks, then fill from the top left.
+
+using System;
+using System.Collections.Generic;
+using BoatStoolChests.Core;
+
+namespace BoatStoolChests.Features.StoolChests.Domain;
+
+/// <summary>
+///     One stack in a chest as the repack rule sees it: what it is, how many, and how many fit on a stack.
+/// </summary>
+public readonly struct RepackItem
+{
+    public RepackItem(string prefab, int stack, int quality, int variant, int maxStack)
+    {
+        Prefab = prefab;
+        Stack = stack;
+        Quality = quality;
+        Variant = variant;
+        MaxStack = maxStack;
+    }
+
+    public string Prefab { get; }
+    public int Stack { get; }
+    public int Quality { get; }
+    public int Variant { get; }
+    public int MaxStack { get; }
+}
+
+/// <summary>A stack after the repack: which input stack it continues, its new size and its new cell.</summary>
+public readonly struct RepackPlace
+{
+    public RepackPlace(int source, int stack, int x, int y)
+    {
+        Source = source;
+        Stack = stack;
+        X = x;
+        Y = y;
+    }
+
+    public int Source { get; }
+    public int Stack { get; }
+    public int X { get; }
+    public int Y { get; }
+}
+
+/// <summary>
+///     Decision D-010: when a chest is closed, stacks of the same item (same quality and variant) are merged until
+///     every stack is full except the last one, unstackable items are never merged, and everything moves to the top
+///     left in reading order. The input is in reading order (row by row). Pure: no Unity / Valheim types.
+/// </summary>
+internal static class ChestRepack
+{
+    /// The new stacks and cells. Items that would not fit (never the case, the count only shrinks) are dropped from the
+    /// result, so the caller compares the totals.
+    internal static List<RepackPlace> Plan(IReadOnlyList<RepackItem> items, int width, int height)
+    {
+        var result = new List<RepackPlace>();
+        var done = new HashSet<int>();
+        int cells = Math.Max(0, width) * Math.Max(0, height);
+        for (int i = 0; i < items.Count; i++)
+        {
+            if (!done.Contains(i))
+            {
+                RepackItem first = items[i];
+                if (first.MaxStack <= 1)
+                {
+                    done.Add(i);
+                    Add(result, i, first.Stack, width, cells);
+                }
+                else
+                {
+                    int total = 0;
+                    for (int j = i; j < items.Count; j++)
+                    {
+                        if (!done.Contains(j) && SameKind(first, items[j]))
+                        {
+                            done.Add(j);
+                            total += items[j].Stack;
+                        }
+                    }
+
+                    for (; total > 0; total -= Math.Min(total, first.MaxStack))
+                    {
+                        Add(result, i, Math.Min(total, first.MaxStack), width, cells);
+                    }
+                }
+            }
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ChestRepack.Plan(items={items.Count}, {width}x{height}): returns {result.Count} stacks");
+        }
+
+        return result;
+    }
+
+    private static void Add(List<RepackPlace> result, int source, int stack, int width, int cells)
+    {
+        int index = result.Count;
+        if (index < cells)
+        {
+            result.Add(new RepackPlace(source, stack, index % width, index / width));
+        }
+    }
+
+    private static bool SameKind(RepackItem a, RepackItem b)
+    {
+        return a.Prefab == b.Prefab && a.Quality == b.Quality && a.Variant == b.Variant;
+    }
+}

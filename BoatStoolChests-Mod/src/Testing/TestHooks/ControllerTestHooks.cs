@@ -62,6 +62,38 @@ internal static class ControllerTestHooks
         return result;
     }
 
+    /// Fills stool 0's chest with scattered partial stacks and re-packs it: "stacks 5 -> 2, wood 90".
+    [TestHook("BoatStoolChests.ctrl.repack")]
+    private static string Repack(GameObject ship)
+    {
+        string key = ChestKey.Format(BoatId(ship), 0);
+        Container chest = ChestsOf(ship).FirstOrDefault(c => KeyOf(c) == key);
+        StoolChestController controller = StoolChestController.Instance;
+        if (chest == null || controller == null)
+        {
+            return "FAIL: no chest for stool 0";
+        }
+
+        ZNetView view = chest.GetComponent<ZNetView>();
+        view.ClaimOwnership();
+        Inventory scattered = new("ctrl-repack", null, 5, 2);
+        scattered.AddItem("Wood", 20, 1, 0, 0L, string.Empty, new Vector2i(1, 0), false);
+        scattered.AddItem("Wood", 30, 1, 0, 0L, string.Empty, new Vector2i(3, 1), false);
+        scattered.AddItem("Wood", 40, 1, 0, 0L, string.Empty, new Vector2i(4, 1), false);
+        scattered.AddItem("Resin", 5, 1, 0, 0L, string.Empty, new Vector2i(0, 1), false);
+        ZPackage package = new();
+        scattered.Save(package);
+        view.GetZDO().Set(ZDOVars.s_items, package.GetArray());
+        bool changed = controller.RepackNow(key);
+        Inventory after = new("ctrl-after", null, 5, 2);
+        after.Load(new ZPackage(view.GetZDO().GetByteArray(ZDOVars.s_items)));
+        int wood = after.GetAllItems().Where(i => i.m_dropPrefab != null && i.m_dropPrefab.name == "Wood")
+            .Sum(i => i.m_stack);
+        string result = $"repacked {changed}, stacks 4 -> {after.NrOfItems()}, wood {wood}";
+        ModLog.Verbose($"ControllerTestHooks.Repack: {result}");
+        return result;
+    }
+
     /// Writes the journal snapshot now, as the 60 s timer would: "snapshot ok".
     [TestHook("BoatStoolChests.ctrl.snapshot")]
     private static string Snapshot()

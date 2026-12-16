@@ -22,6 +22,7 @@
     "boat-id",
     "chest-size",
     "stow-controller",
-    "chests-relog"
+    "chests-relog",
+    "repack-closed"
   ]
 }

@@ -1,0 +1,20 @@
+{
+  "name": "repack-closed",
+  "description": "D-010: a closed stool chest merges partial stacks and fills from the top left",
+  "timeout": 240,
+  "steps": [
+    { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "spawn", "prefab": "Karve", "dz": 10, "owner": "me", "as": "ship" },
+    { "do": "wait", "until": { "check": "hook", "name": "BoatStoolChests.ctrl.chestsNear", "args": { "ship": "ship" },
+        "expect": "3 chests, 0 items" }, "timeout": 40 },
+    { "do": "hook", "name": "BoatStoolChests.ctrl.repack", "args": { "ship": "ship" },
+      "expect": "repacked True, stacks 4 -> 3, wood 90", "label": "20+30+40 wood become 50+40 and move to the top left" },
+    { "do": "hook", "name": "BoatStoolChests.ctrl.removeChests", "args": { "ship": "ship" }, "expect": "removed 3" },
+    { "do": "cleanArena" }
+  ],
+  "asserts": [
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    { "check": "noErrors", "source": "BoatStoolChests" },
+    { "check": "noErrors", "source": "KydlCore" }
+  ]
+}

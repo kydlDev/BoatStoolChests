@@ -21,15 +21,18 @@ internal sealed class StoolChestController : MonoBehaviour
 
     private const float ScanEverySeconds = 2f;
     private const float SnapshotEverySeconds = 60f;
+    private const float OpenCheckEverySeconds = 1f;
     internal static readonly int KeyHash = "BoatStoolChests_key".GetStableHashCode();
     private readonly Dictionary<string, ZDO> _chests = new();
     private readonly List<ZDO> _found = new();
     private readonly Dictionary<string, JournalChest> _journal = new();
     private readonly Dictionary<string, List<(Vector3 Position, Quaternion Rotation)>> _offsets = new();
+    private readonly HashSet<string> _open = new();
     private readonly string[] _prefabs = BoatIdentity.SupportedBoatNames;
 
     private readonly Dictionary<ZDOID, ShipState> _ships = new();
     private bool _chestsIndexed;
+    private float _nextOpenCheck;
     private float _nextScan;
     private float _nextSnapshot;
     private int _prefabIndex;
@@ -66,6 +69,12 @@ internal sealed class StoolChestController : MonoBehaviour
         if (ready && !ReferenceEquals(_world, ZDOMan.instance))
         {
             ResetForNewWorld();
+        }
+
+        if (ready && Time.time >= _nextOpenCheck)
+        {
+            _nextOpenCheck = Time.time + OpenCheckEverySeconds;
+            RepackClosed();
         }
 
         if (ready && Time.time >= _nextSnapshot)
@@ -113,6 +122,47 @@ internal sealed class StoolChestController : MonoBehaviour
         _sector = 0;
         _world = ZDOMan.instance;
         ModLog.Verbose($"StoolChestController.ResetForNewWorld: {forgotten} chests forgotten, indexing again");
+    }
+
+    /// A chest that was open and is closed now gets re-packed (D-010) and its journal entry is refreshed.
+    private void RepackClosed()
+    {
+        int repacked = 0;
+        foreach (KeyValuePair<string, ZDO> pair in _chests)
+        {
+            bool open = pair.Value != null && pair.Value.IsValid() && pair.Value.GetBool(ZDOVars.s_inUse);
+            if (open)
+            {
+                _open.Add(pair.Key);
+            }
+            else if (_open.Remove(pair.Key) && pair.Value != null && pair.Value.IsValid())
+            {
+                pair.Value.SetOwner(ZDOMan.GetSessionID());
+                repacked += ChestRepacker.Apply(pair.Value) ? 1 : 0;
+                _journal[pair.Key] = ToJournal(pair.Key, pair.Value);
+                JournalFile.Save(new List<JournalChest>(_journal.Values));
+            }
+        }
+
+        if (repacked > 0)
+        {
+            ModLog.Verbose($"StoolChestController.RepackClosed: returns {repacked} chests re-packed");
+        }
+    }
+
+    /// Re-packs one chest right now as if it had just been closed (test hooks use it).
+    internal bool RepackNow(string key)
+    {
+        bool changed = false;
+        if (_chests.TryGetValue(key, out ZDO chest) && chest.IsValid())
+        {
+            chest.SetOwner(ZDOMan.GetSessionID());
+            changed = ChestRepacker.Apply(chest);
+            _journal[key] = ToJournal(key, chest);
+        }
+
+        ModLog.Verbose($"StoolChestController.RepackNow: {key}, returns {changed}");
+        return changed;
     }
 
     /// Copies the contents of every placed chest into the journal file, so a crash loses at most a minute.
