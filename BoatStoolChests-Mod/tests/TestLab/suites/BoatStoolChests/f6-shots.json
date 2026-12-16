@@ -3,7 +3,7 @@
   "description": "Release gate G24: every F6 hub tab of this mod is opened, scrolled and photographed (only the hub window); pictures and texts land in BepInEx\\f6shots\\com.kydldev.BoatStoolChests",
   "timeout": 600,
   "steps": [
-    { "do": "hook", "name": "kc.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "hook", "name": "kc.f6ShotsStart", "args": { "outDir": "", "mod": "com.kydldev.BoatStoolChests" }, "contains": "started", "label": "start the F6 pictures" },
     { "do": "wait", "seconds": 20 },
     { "do": "wait", "seconds": 20 },

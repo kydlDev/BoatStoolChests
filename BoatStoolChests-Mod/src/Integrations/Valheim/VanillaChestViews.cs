@@ -152,7 +152,7 @@ internal static class VanillaChestViews
     internal static int SeatView(ZDO player, ZDO ship, ShipLayout layout)
     {
         int view = ViewChoice.NoView;
-        if (player != null && ship != null && layout != null &&
+        if (player != null && ship != null && layout != null && layout.SitHashes.Any(h => player.GetInt(h) == 1) &&
             player.GetConnectionZDOID(ZDOExtraData.ConnectionType.SyncTransform) == ship.m_uid)
         {
             Vector3 at = player.GetVec3(ZDOVars.s_relPosHash, Vector3.zero);
@@ -257,17 +257,22 @@ internal static class VanillaChestViews
 /// </summary>
 internal sealed class ShipLayout
 {
-    private ShipLayout(List<SlotSize> sizes, List<Point> stools, List<Point> masts)
+    private ShipLayout(List<SlotSize> sizes, List<Point> stools, List<Point> masts, List<int> sitHashes)
     {
         Sizes = sizes;
         Stools = stools;
         Masts = masts;
+        SitHashes = sitHashes;
         ModLog.Verbose($"ShipLayout: {sizes.Count} slots, {stools.Count} stools, {masts.Count} masts");
     }
 
     internal List<SlotSize> Sizes { get; }
     internal List<Point> Stools { get; }
     internal List<Point> Masts { get; }
+
+    /// ZDO keys of the sitting animations of the ship's chairs (ZSyncAnimation: 438569 + hash, 1 while seated): a
+    /// player standing next to a stool has the same position on the ship but not this flag.
+    internal List<int> SitHashes { get; }
 
     /// Reads the layout from the boat prefab.
     internal static ShipLayout From(GameObject prefab)
@@ -280,7 +285,9 @@ internal sealed class ShipLayout
         var stoolSeats = stools.Select(c => Seat(root, c)).ToList();
         var masts = prefab.GetComponentsInChildren<Chair>(true).Where(c => c.m_name != BoatIdentity.StoolName)
             .Select(c => Seat(root, c)).ToList();
-        var layout = new ShipLayout(sizes, stoolSeats, masts);
+        var sit = prefab.GetComponentsInChildren<Chair>(true)
+            .Select(c => 438569 + Animator.StringToHash(c.m_attachAnimation)).Distinct().ToList();
+        var layout = new ShipLayout(sizes, stoolSeats, masts, sit);
         ModLog.Verbose($"ShipLayout.From: {prefab.name}, boat chest {boat}, returns layout");
         return layout;
     }
