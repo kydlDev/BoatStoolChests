@@ -18,7 +18,7 @@ internal static class SeaTestHooks
     private const float Deep = 8f;
     private static Vector3 _mark;
 
-    /// Teleports the player to the nearest deep water within 2 km: "teleporting to x,z" or a FAIL text.
+    /// Teleports the player to the nearest deep water within 3 km: "teleporting to x,z" or a FAIL text.
     [TestHook("BoatStoolChests.sea.go")]
     private static string Go()
     {
@@ -28,8 +28,8 @@ internal static class SeaTestHooks
         {
             float water = ZoneSystem.instance.m_waterLevel;
             Vector3 origin = player.transform.position;
-            result = "FAIL: no deep water within 2000 m";
-            for (float radius = 150f; radius <= 2000f && result.StartsWith("FAIL"); radius += 100f)
+            result = "FAIL: no deep water within 3000 m";
+            for (float radius = 150f; radius <= 3000f && result.StartsWith("FAIL"); radius += 150f)
             {
                 for (int step = 0; step < 16 && result.StartsWith("FAIL"); step++)
                 {

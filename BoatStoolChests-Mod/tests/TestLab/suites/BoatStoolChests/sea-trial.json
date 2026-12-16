@@ -3,6 +3,7 @@
   "description": "D-015: on real deep water the chests are stowed while the Karve sails and placed at the stools again when it rests",
   "timeout": 420,
   "steps": [
+    { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" },
     { "do": "hook", "name": "BoatStoolChests.sea.go", "regex": "^teleporting to", "label": "find deep water" },
     { "do": "wait", "until": { "check": "hook", "name": "BoatStoolChests.sea.arrived", "expect": "at sea" }, "timeout": 90 },
     { "do": "wait", "seconds": 3 },
