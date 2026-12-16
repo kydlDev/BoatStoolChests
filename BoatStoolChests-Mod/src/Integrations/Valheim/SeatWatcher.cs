@@ -35,6 +35,13 @@ internal sealed class SeatWatcher : MonoBehaviour
             }
         }
 
+        if (ZNet.instance != null && ZNet.instance.IsServer())
+
+        {
+            BoatVault.Tick();
+        }
+
+
         if (ModLog.IsDue("SeatWatcher.Update", RuleLog.DetailSeconds))
         {
             ModLog.Every("SeatWatcher.Update", RuleLog.DetailSeconds, $"SeatWatcher.Update: {_seated} players seated");

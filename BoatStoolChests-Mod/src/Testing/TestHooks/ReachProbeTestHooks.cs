@@ -1,6 +1,7 @@
 // ReachProbeTestHooks.cs - DrakesTestLab hook: how far every seat of the boats is from the boat chest.
 
 using System.Linq;
+using BoatStoolChests.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -16,7 +17,7 @@ internal static class ReachProbeTestHooks
     [TestHook("BoatStoolChests.reach.boats")]
     private static string Boats()
     {
-        string result = string.Join(" | ", Integrations.Valheim.BoatIdentity.SupportedBoatNames.Select(Describe));
+        string result = string.Join(" | ", BoatIdentity.SupportedBoatNames.Select(Describe));
         ModLog.Verbose($"ReachProbeTestHooks.Boats: returns {result}");
         return result;
     }

@@ -1,0 +1,48 @@
+// VaultTestHooks.cs - DrakesTestLab hooks for T-024: journal snapshot of the boat slots and their rows.
+
+using System.Collections.Generic;
+using System.Linq;
+using BoatStoolChests.Features.StoolChests.Domain;
+using BoatStoolChests.Integrations.Valheim;
+using KydlCore.Common;
+using UnityEngine;
+
+namespace BoatStoolChests.Testing.TestHooks;
+
+/// <summary>
+///     Hooks for the server's safety net of the slot storage (D-022, T-024): write the journal now and read the rows of
+///     one boat back from the file, and remember the boat id so its rows can be checked after the ship is gone.
+/// </summary>
+internal static class VaultTestHooks
+{
+    private static string _boatId = string.Empty;
+
+    /// Writes the ship's slots into the journal now: "snapshot ok".
+    [TestHook("BoatStoolChests.vault.snapshot")]
+    private static string Snapshot(GameObject ship)
+    {
+        ZDO zdo = ship != null ? ship.GetComponent<ZNetView>()?.GetZDO() : null;
+        bool saved = zdo != null && BoatVault.Snapshot(new List<ZDO> { zdo });
+        _boatId = zdo != null ? zdo.GetString(BoatIdentity.BoatIdHash, string.Empty) : string.Empty;
+        string result = saved ? "snapshot ok" : "FAIL: no ship or not saved";
+        ModLog.Verbose($"VaultTestHooks.Snapshot: boat {_boatId}, returns {result}");
+        return result;
+    }
+
+    /// The journal rows of the remembered boat: "rows 4: slot0 Stone 3 | slot1 Wood 7" or "rows 0".
+    [TestHook("BoatStoolChests.vault.journal")]
+    private static string Journal()
+    {
+        var rows = JournalFile.Load()
+            .Where(c => ChestKey.TryParse(c.Key, out string id, out _) && id == _boatId).ToList();
+        IEnumerable<string> filled = rows.Where(r => r.Cells.Count > 0).OrderBy(r => r.Key).Select(r =>
+        {
+            ChestKey.TryParse(r.Key, out _, out int slot);
+            return $"slot{slot} " + string.Join(" ", r.Cells.GroupBy(c => c.Prefab).OrderBy(g => g.Key)
+                .Select(g => $"{g.Key} {g.Sum(c => c.Stack)}"));
+        });
+        string result = $"rows {rows.Count}" + (rows.Count > 0 ? ": " + string.Join(" | ", filled) : string.Empty);
+        ModLog.Verbose($"VaultTestHooks.Journal: boat {_boatId}, returns {result}");
+        return result;
+    }
+}

@@ -96,4 +96,44 @@ internal static class BoatSlots
         ModLog.Verbose($"BoatSlots.Total: returns {total}");
         return total;
     }
+
+    /// The items of every slot (0 boat, k + 1 stool k) as they are now: the shown view counts for its slot; while the
+    /// mast overview is shown its items are spread over the slots the way closing it would (boat chest first).
+    internal static List<List<ItemDrop.ItemData>> ReadAll(ZDO ship, IReadOnlyList<SlotSize> sizes)
+    {
+        int shown = ship.GetInt(ShownHash);
+        List<ItemDrop.ItemData> visible = Read(ship.GetByteArray(ZDOVars.s_items));
+        var slots = new List<List<ItemDrop.ItemData>>();
+        for (int s = 0; s < sizes.Count; s++)
+        {
+            slots.Add(s == shown ? visible : Read(ship.GetByteArray(SlotHash(s))));
+        }
+
+        if (shown == ShowsMast)
+        {
+            slots = Layout(visible, sizes).Select(Read).ToList();
+        }
+
+        ModLog.Verbose($"BoatSlots.ReadAll: ship {ship.m_uid}, shown {shown}, returns {slots.Count} slots, " +
+                       $"{Total(slots.SelectMany(i => i))} items");
+        return slots;
+    }
+
+    /// The slots the boat chest does not show right now (their items are only in the slot keys), with their size.
+    internal static List<(int Slot, byte[] Bytes, SlotSize Size)> Hidden(ZDO ship, IReadOnlyList<SlotSize> sizes)
+    {
+        int shown = ship.GetInt(ShownHash);
+        var hidden = new List<(int, byte[], SlotSize)>();
+        for (int s = 0; s < sizes.Count && shown != ShowsMast; s++)
+        {
+            byte[] bytes = s == shown ? null : ship.GetByteArray(SlotHash(s));
+            if (bytes != null && Read(bytes).Count > 0)
+            {
+                hidden.Add((s, bytes, sizes[s]));
+            }
+        }
+
+        ModLog.Verbose($"BoatSlots.Hidden: ship {ship.m_uid}, shown {shown}, returns {hidden.Count} slots with items");
+        return hidden;
+    }
 }

@@ -176,18 +176,7 @@ internal static class VanillaChestViews
     /// Writes the wanted view into the boat chest; false (nothing written) when the item totals would not match.
     internal static bool Swap(ZDO ship, ShipLayout layout, int shown, int view)
     {
-        var slots = new List<List<ItemDrop.ItemData>>();
-        List<ItemDrop.ItemData> visible = BoatSlots.Read(ship.GetByteArray(ZDOVars.s_items));
-        for (int s = 0; s < layout.Sizes.Count; s++)
-        {
-            slots.Add(s == shown ? visible : BoatSlots.Read(ship.GetByteArray(BoatSlots.SlotHash(s))));
-        }
-
-        if (shown == BoatSlots.ShowsMast)
-        {
-            byte[][] split = BoatSlots.Layout(visible, layout.Sizes);
-            slots = split.Select(BoatSlots.Read).ToList();
-        }
+        List<List<ItemDrop.ItemData>> slots = BoatSlots.ReadAll(ship, layout.Sizes);
 
         int before = BoatSlots.Total(slots.SelectMany(s => s));
         SlotSize[] viewSize = new[] { new SlotSize(layout.Sizes[0].Width, layout.Sizes[0].Height) };

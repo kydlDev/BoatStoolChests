@@ -4,7 +4,6 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Text;
-using BepInEx;
 using BoatStoolChests.Features.StoolChests.Domain;
 using KydlCore.Common;
 
@@ -22,7 +21,7 @@ internal static class JournalFile
 
     private static readonly UTF8Encoding Utf8 = new(false);
 
-    internal static string FolderPath => Path.Combine(Paths.CachePath, FolderName);
+    internal static string FolderPath => ModCache.Dir(FolderName);
 
     internal static string FilePath => Path.Combine(FolderPath, FileName);
 
