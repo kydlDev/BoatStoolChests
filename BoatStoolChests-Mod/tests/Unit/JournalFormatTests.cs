@@ -38,7 +38,8 @@ public class JournalFormatTests
     public void Parse_SkipsABrokenChestLineAndItsItemsButKeepsTheOthers()
     {
         string good = JournalFormat.Serialize(new[] { Chest(Boat + "#1", 5, 2, 4) });
-        string text = "chest|nonsense|5|2|AAAA\nitem|0|0|Wood|1|1|0\n" + good + "chest|" + Boat + "#2|5|2|%%%\n";
+        string text = "chest,nonsense,5,2,,,,,,,AAAA\nitem,nonsense,,,0,0,Wood,1,1,0,\n" + good + "chest," + Boat +
+                      "#2,5,2,,,,,,,%%%\n";
         List<JournalChest> parsed = JournalFormat.Parse(text, out int bad);
         Assert.That(bad, Is.EqualTo(2));
         Assert.That(parsed.Select(c => c.Key), Is.EqualTo(new[] { Boat + "#1" }));

@@ -11,14 +11,14 @@ using KydlCore.Common;
 namespace BoatStoolChests.Integrations.Valheim;
 
 /// <summary>
-///     Reads and writes the chest journal (decision D-009): BepInEx\cache\BoatStoolChests\journal.txt. A save writes a
+///     Reads and writes the chest journal (decision D-009): BepInEx\cache\BoatStoolChests\journal.csv. A save writes a
 ///     new file next to it, keeps the previous one as journal.bak and then swaps them, so a crash in the middle leaves
 ///     a complete file. The mod never deletes the journal or its backup.
 /// </summary>
 internal static class JournalFile
 {
     internal const string FolderName = "BoatStoolChests";
-    internal const string FileName = "journal.txt";
+    internal const string FileName = "journal.csv";
 
     private static readonly UTF8Encoding Utf8 = new(false);
 

@@ -23,6 +23,7 @@
     "chest-size",
     "stow-controller",
     "chests-relog",
-    "repack-closed"
+    "repack-closed",
+    "boat-break"
   ]
 }

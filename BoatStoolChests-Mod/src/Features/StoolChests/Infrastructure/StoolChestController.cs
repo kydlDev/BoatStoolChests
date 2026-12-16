@@ -22,6 +22,7 @@ internal sealed class StoolChestController : MonoBehaviour
     private const float ScanEverySeconds = 2f;
     private const float SnapshotEverySeconds = 60f;
     private const float OpenCheckEverySeconds = 1f;
+    private const int MissesBeforeGone = 3;
     internal static readonly int KeyHash = "BoatStoolChests_key".GetStableHashCode();
     private readonly Dictionary<string, ZDO> _chests = new();
     private readonly List<ZDO> _found = new();
@@ -234,10 +235,14 @@ internal sealed class StoolChestController : MonoBehaviour
                 _offsets[prefabName] = offsets;
             }
 
+            var seen = new HashSet<ZDOID>();
             foreach (ZDO ship in _found)
             {
+                seen.Add(ship.m_uid);
                 Step(ship, prefab, offsets);
             }
+
+            CheckGone(prefabName, seen);
         }
 
         ModLog.Verbose($"StoolChestController.ProcessShips: {prefabName} - {_found.Count} ships");
@@ -245,10 +250,11 @@ internal sealed class StoolChestController : MonoBehaviour
 
     private void Step(ZDO ship, GameObject prefab, List<(Vector3 Position, Quaternion Rotation)> offsets)
     {
+        string prefabName = prefab.name;
         Vector3 position = ship.GetPosition();
         if (!_ships.TryGetValue(ship.m_uid, out ShipState state))
         {
-            state = new ShipState { LastPosition = position, LastTime = Time.time };
+            state = new ShipState { LastPosition = position, LastTime = Time.time, PrefabName = prefabName };
             string id = ship.GetString(BoatIdentity.BoatIdHash, string.Empty);
             bool adopted = id.Length > 0 && _chests.ContainsKey(ChestKey.Format(id, 0));
             state.State = adopted ? ChestState.Placed : ChestState.Stowed;
@@ -259,6 +265,8 @@ internal sealed class StoolChestController : MonoBehaviour
         }
         else
         {
+            state.Missed = 0;
+            state.BoatId = ship.GetString(BoatIdentity.BoatIdHash, string.Empty);
             float dt = Mathf.Max(0.01f, Time.time - state.LastTime);
             Vector3 moved = position - state.LastPosition;
             moved.y = 0f;
@@ -281,6 +289,85 @@ internal sealed class StoolChestController : MonoBehaviour
                 }
             }
         }
+    }
+
+    /// A ship that a full scan does not find three times in a row is destroyed (ZDOs of unloaded ships are found too).
+    private void CheckGone(string prefabName, HashSet<ZDOID> seen)
+    {
+        var gone = new List<ZDOID>();
+        foreach (KeyValuePair<ZDOID, ShipState> pair in _ships)
+        {
+            if (pair.Value.PrefabName == prefabName && !seen.Contains(pair.Key))
+            {
+                pair.Value.Missed++;
+                if (pair.Value.Missed >= MissesBeforeGone)
+                {
+                    gone.Add(pair.Key);
+                }
+            }
+        }
+
+        foreach (ZDOID id in gone)
+        {
+            ShipGone(id, _ships[id]);
+        }
+
+        if (gone.Count > 0)
+        {
+            ModLog.Verbose($"StoolChestController.CheckGone: {prefabName}, returns {gone.Count} ships gone");
+        }
+    }
+
+    /// The boat is destroyed: its chest contents (placed or stowed) go into floating cargo crates, then the chests and
+    /// the journal entries are removed.
+    private void ShipGone(ZDOID id, ShipState state)
+    {
+        var inventories = new List<(byte[] Bytes, int Width, int Height)>();
+        string prefix = state.BoatId + ChestKey.Separator;
+        var keys = new List<string>();
+        foreach (string key in _journal.Keys)
+        {
+            keys.Add(key);
+        }
+
+        foreach (string key in _chests.Keys)
+        {
+            if (!keys.Contains(key))
+            {
+                keys.Add(key);
+            }
+        }
+
+        foreach (string key in keys)
+        {
+            if (state.BoatId.Length > 0 && key.StartsWith(prefix))
+            {
+                if (_chests.TryGetValue(key, out ZDO chest) && chest.IsValid())
+                {
+                    _journal[key] = ToJournal(key, chest);
+                }
+
+                if (_journal.TryGetValue(key, out JournalChest saved))
+                {
+                    inventories.Add((saved.Items, saved.Width, saved.Height));
+                }
+            }
+        }
+
+        int crates = inventories.Count > 0 ? CrateDropper.Drop(state.LastPosition, inventories) : 0;
+        if (inventories.Count == 0 || crates > 0)
+        {
+            Remove(state.BoatId, id);
+            foreach (string key in keys.FindAll(k => state.BoatId.Length > 0 && k.StartsWith(prefix)))
+            {
+                _journal.Remove(key);
+            }
+
+            JournalFile.Save(new List<JournalChest>(_journal.Values));
+        }
+
+        ModLog.Verbose($"StoolChestController.ShipGone: ship {id}, boat {state.BoatId}, {inventories.Count} chests, " +
+                       $"returns {crates} crates");
     }
 
     private static (Vector3 Position, Quaternion Rotation) StoolWorld(ZDO ship,
@@ -425,9 +512,12 @@ internal sealed class StoolChestController : MonoBehaviour
 
     private sealed class ShipState
     {
+        internal string BoatId = string.Empty;
         internal Vector3 LastPosition;
         internal float LastTime;
+        internal int Missed;
         internal Vector3 PlacedStool;
+        internal string PrefabName = string.Empty;
         internal ChestState State;
         internal float StillFor;
     }

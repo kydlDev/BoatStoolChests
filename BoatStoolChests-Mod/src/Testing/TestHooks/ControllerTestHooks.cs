@@ -103,6 +103,69 @@ internal static class ControllerTestHooks
         return saved ? "snapshot ok" : "FAIL: no controller or save failed";
     }
 
+    /// Breaks the ship the way the game does when its last piece is gone: "destroyed".
+    [TestHook("BoatStoolChests.ctrl.destroyShip")]
+    private static string DestroyShip(GameObject ship)
+    {
+        ZNetView view = ship != null ? ship.GetComponent<ZNetView>() : null;
+        bool found = view != null;
+        if (found)
+        {
+            view.ClaimOwnership();
+            ZNetScene.instance.Destroy(ship);
+        }
+
+        ModLog.Verbose($"ControllerTestHooks.DestroyShip: returns {found}");
+        return found ? "destroyed" : "FAIL: no ship";
+    }
+
+    /// Every stool chest and every cargo crate this mod made, in the whole world: "2 chests, 1 crates, 3 crate items".
+    [TestHook("BoatStoolChests.ctrl.world")]
+    private static string World()
+    {
+        int chests = 0;
+        int crates = 0;
+        int items = 0;
+        foreach (Container container in Object.FindObjectsByType<Container>(FindObjectsSortMode.None))
+        {
+            ZNetView view = container.GetComponent<ZNetView>();
+            ZDO zdo = view != null ? view.GetZDO() : null;
+            if (zdo != null && zdo.GetString(StoolChestController.KeyHash).Length > 0)
+            {
+                chests++;
+            }
+            else if (zdo != null && zdo.GetInt(CrateDropper.CrateMarkHash) == 1)
+            {
+                crates++;
+                items += container.GetInventory() != null ? container.GetInventory().NrOfItems() : 0;
+            }
+        }
+
+        string result = $"{chests} chests, {crates} crates, {items} crate items";
+        ModLog.Verbose($"ControllerTestHooks.World: {result}");
+        return result;
+    }
+
+    /// Destroys every crate this mod made: "removed N".
+    [TestHook("BoatStoolChests.ctrl.removeCrates")]
+    private static string RemoveCrates()
+    {
+        int removed = 0;
+        foreach (Container container in Object.FindObjectsByType<Container>(FindObjectsSortMode.None))
+        {
+            ZNetView view = container.GetComponent<ZNetView>();
+            if (view != null && view.GetZDO() != null && view.GetZDO().GetInt(CrateDropper.CrateMarkHash) == 1)
+            {
+                view.ClaimOwnership();
+                ZNetScene.instance.Destroy(container.gameObject);
+                removed++;
+            }
+        }
+
+        ModLog.Verbose($"ControllerTestHooks.RemoveCrates: returns {removed}");
+        return $"removed {removed}";
+    }
+
     /// Removes the ship's chests and forgets the ship: "removed 3".
     [TestHook("BoatStoolChests.ctrl.removeChests")]
     private static string RemoveChests(GameObject ship)

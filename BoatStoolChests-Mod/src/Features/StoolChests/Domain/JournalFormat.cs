@@ -66,13 +66,17 @@ public sealed class JournalChest
 }
 
 /// <summary>
-///     Text format of the journal (decision D-009). Per chest a line "chest|key|width|height|base64" and then one
-///     "item|x|y|prefab|stack|quality|variant" line for each item cell, so a person can read what a chest holds. Lines
-///     starting with # and unknown lines are ignored. Pure: unit-tested in tests/Unit/JournalFormatTests.cs.
+///     CSV format of the journal (decisions D-009, D-019). One table with the columns
+///     kind,key,width,height,x,y,prefab,stack,quality,variant,data. A "chest" row holds the key, the size and the
+///     game's saved item data (base64); an "item" row after it holds one cell (key, x, y, prefab, stack, quality,
+///     variant), so a spreadsheet shows what every chest holds. The first row names the columns; rows of another kind
+///     and lines starting with # are ignored. No value contains a comma. Pure: unit-tested in
+///     tests/Unit/JournalFormatTests.cs.
 /// </summary>
 internal static class JournalFormat
 {
-    internal const string Header = "# BoatStoolChests journal v1 - do not delete; the mod restores chests from it";
+    internal const string Header = "kind,key,width,height,x,y,prefab,stack,quality,variant,data";
+    private const int Columns = 11;
 
     internal static string Serialize(IReadOnlyList<JournalChest> chests)
     {
@@ -80,13 +84,13 @@ internal static class JournalFormat
         text.Append(Header).Append('\n');
         foreach (JournalChest chest in chests)
         {
-            text.Append("chest|").Append(chest.Key).Append('|').Append(chest.Width).Append('|').Append(chest.Height)
-                .Append('|').Append(Convert.ToBase64String(chest.Items)).Append('\n');
+            text.Append("chest,").Append(chest.Key).Append(',').Append(chest.Width).Append(',').Append(chest.Height)
+                .Append(",,,,,,,").Append(Convert.ToBase64String(chest.Items)).Append('\n');
             foreach (JournalItem item in chest.Cells)
             {
-                text.Append("item|").Append(item.X).Append('|').Append(item.Y).Append('|').Append(item.Prefab)
-                    .Append('|').Append(item.Stack).Append('|').Append(item.Quality).Append('|').Append(item.Variant)
-                    .Append('\n');
+                text.Append("item,").Append(chest.Key).Append(",,,").Append(item.X).Append(',').Append(item.Y)
+                    .Append(',').Append(item.Prefab).Append(',').Append(item.Stack).Append(',').Append(item.Quality)
+                    .Append(',').Append(item.Variant).Append(",\n");
             }
         }
 
@@ -110,7 +114,7 @@ internal static class JournalFormat
         foreach (string raw in (text ?? string.Empty).Split('\n'))
         {
             string line = raw.TrimEnd('\r');
-            string[] part = line.Split('|');
+            string[] part = line.Split(',');
             if (part[0] == "chest")
             {
                 Flush(chests, key, width, height, items, cells);
@@ -123,7 +127,8 @@ internal static class JournalFormat
                     key = null;
                 }
             }
-            else if (part[0] == "item" && key != null && TryItem(part, out JournalItem item))
+            else if (part[0] == "item" && key != null && part.Length > 1 && part[1] == key &&
+                     TryItem(part, out JournalItem item))
             {
                 cells.Add(item);
             }
@@ -160,13 +165,13 @@ internal static class JournalFormat
         width = 0;
         height = 0;
         items = null;
-        bool ok = part.Length == 5 && ChestKey.TryParse(part[1], out _, out _) && Int(part[2], out width) &&
+        bool ok = part.Length == Columns && ChestKey.TryParse(part[1], out _, out _) && Int(part[2], out width) &&
                   Int(part[3], out height) && width > 0 && height > 0;
         if (ok)
         {
             try
             {
-                items = Convert.FromBase64String(part[4]);
+                items = Convert.FromBase64String(part[10]);
                 key = part[1];
             }
             catch (FormatException e)
@@ -192,11 +197,11 @@ internal static class JournalFormat
     {
         item = default;
         int x = 0, y = 0, stack = 0, quality = 0, variant = 0;
-        bool ok = part.Length == 7 && Int(part[1], out x) && Int(part[2], out y) && Int(part[4], out stack) &&
-                  Int(part[5], out quality) && Int(part[6], out variant);
+        bool ok = part.Length == Columns && Int(part[4], out x) && Int(part[5], out y) && Int(part[7], out stack) &&
+                  Int(part[8], out quality) && Int(part[9], out variant);
         if (ok)
         {
-            item = new JournalItem(x, y, part[3], stack, quality, variant);
+            item = new JournalItem(x, y, part[6], stack, quality, variant);
         }
 
         if (RuleLog.IsOn())
