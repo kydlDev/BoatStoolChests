@@ -29,12 +29,11 @@ internal static class ReachProbeTestHooks
         if (chest != null)
         {
             Vector3 target = chest.transform.position;
-            Collider box = chest.GetComponentInChildren<Collider>(true);
             string seats = string.Join(" ", prefab.GetComponentsInChildren<Chair>(true).Select(c =>
             {
                 Vector3 eye = (c.m_attachPoint != null ? c.m_attachPoint : c.transform).position + Vector3.up * 1.6f;
-                Vector3 near = box != null ? box.ClosestPoint(eye) : target;
-                return $"{(c.m_name == "$piece_stool" ? "s" : "m")}{Vector3.Distance(eye, near):F1}";
+                Vector3 near = target;
+                return $"{(c.m_name == "$piece_stool" ? "s" : c.name)}{Vector3.Distance(eye, near):F1}";
             }));
             text = $"{name}: {seats}";
         }
