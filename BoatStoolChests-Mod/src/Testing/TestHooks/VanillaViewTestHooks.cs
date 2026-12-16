@@ -66,7 +66,11 @@ internal static class VanillaViewTestHooks
         string result = "FAIL: no chest or player";
         if (chest != null && Player.m_localPlayer != null)
         {
-            Player.m_localPlayer.transform.position = chest.transform.position + Vector3.up * 0.5f;
+            if (!Player.m_localPlayer.IsAttached())
+            {
+                Player.m_localPlayer.transform.position = chest.transform.position + Vector3.up * 0.5f;
+            }
+
             chest.Interact(Player.m_localPlayer, false, false);
             result = "opened";
         }

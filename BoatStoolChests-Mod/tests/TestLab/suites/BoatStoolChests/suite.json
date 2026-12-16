@@ -19,6 +19,6 @@
     "overflow-hidden-slots",
     "overflow-relog",
     "boat-id",
-    "probe-boat-chest", "probe-crate-follow", "probe-seat", "s1-local", "s1-peer"
+    "probe-boat-chest", "probe-crate-follow", "probe-seat", "s1-local", "s1-peer", "s1-seat"
   ]
 }
