@@ -98,4 +98,50 @@ internal static class VaultTestHooks
         ModLog.Verbose($"VaultTestHooks.Check: returns {result}");
         return result;
     }
+
+    /// Every crate this mod made: where it is and how its physics run: "crates 1: y 54.51 ground 53.00 kinematic
+    /// False sleeping False owner True".
+    [TestHook("BoatStoolChests.vault.crates")]
+    private static string Crates()
+    {
+        var parts = new List<string>();
+        foreach (Container c in Object.FindObjectsByType<Container>(FindObjectsSortMode.None))
+        {
+            ZNetView view = c.GetComponent<ZNetView>();
+            ZDO zdo = view != null ? view.GetZDO() : null;
+            if (zdo != null && zdo.GetInt(CrateDropper.CrateMarkHash) == 1)
+            {
+                Rigidbody body = c.GetComponent<Rigidbody>();
+                Vector3 at = c.transform.position;
+                float ground = ZoneSystem.instance.GetGroundHeight(at);
+                parts.Add($"y {at.y:F2} ground {ground:F2} kinematic {body != null && body.isKinematic} " +
+                          $"sleeping {body != null && body.IsSleeping()} owner {view.IsOwner()}");
+            }
+        }
+
+        string result = $"crates {parts.Count}: " + string.Join(" | ", parts);
+        ModLog.Verbose($"VaultTestHooks.Crates: returns {result}");
+        return result;
+    }
+
+    /// "landed" when every crate of this mod is within 1 m of the ground (or floating on water), else the height.
+    [TestHook("BoatStoolChests.vault.landed")]
+    private static string Landed()
+    {
+        float worst = 0f;
+        foreach (Container c in Object.FindObjectsByType<Container>(FindObjectsSortMode.None))
+        {
+            ZDO zdo = c.GetComponent<ZNetView>()?.GetZDO();
+            if (zdo != null && zdo.GetInt(CrateDropper.CrateMarkHash) == 1)
+            {
+                Vector3 at = c.transform.position;
+                float rest = Mathf.Max(ZoneSystem.instance.GetGroundHeight(at), Floating.GetLiquidLevel(at));
+                worst = Mathf.Max(worst, at.y - rest);
+            }
+        }
+
+        string result = worst < 1f ? "landed" : $"FAIL: a crate hangs {worst:F2} m above the ground";
+        ModLog.Verbose($"VaultTestHooks.Landed: returns {result}");
+        return result;
+    }
 }
