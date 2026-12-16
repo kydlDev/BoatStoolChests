@@ -58,7 +58,12 @@ internal static class SeaTestHooks
         bool there = player != null && !player.IsTeleporting() && ZoneSystem.instance != null &&
                      ZoneSystem.instance.GetGroundHeight(player.transform.position) <
                      ZoneSystem.instance.m_waterLevel - Deep;
-        ModLog.Verbose($"SeaTestHooks.Arrived: returns {there}");
+        string where = player != null && ZoneSystem.instance != null
+            ? $"teleporting {player.IsTeleporting()}, at {player.transform.position}, ground " +
+              $"{ZoneSystem.instance.GetGroundHeight(player.transform.position):0.0}, " +
+              $"water {ZoneSystem.instance.m_waterLevel}"
+            : "no player";
+        ModLog.Verbose($"SeaTestHooks.Arrived: {where}, returns {there}");
         return there ? "at sea" : "not yet";
     }
 
