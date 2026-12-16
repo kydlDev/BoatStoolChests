@@ -18,6 +18,7 @@
     "example-command",
     "overflow-hidden-slots",
     "overflow-relog",
-    "stow-prototype"
+    "stow-prototype",
+    "boat-id"
   ]
 }
