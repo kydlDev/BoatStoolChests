@@ -18,7 +18,6 @@ internal static class BoatIdentity
     internal const string StoolName = "$piece_stool";
 
     private static readonly string[] SupportedBoats = { "Karve", "VikingShip", "VikingShip_Ashlands" };
-    private static readonly int BoatIdHash = "BoatStoolChests_boatId".GetStableHashCode();
 
     /// True for the boats that get stool chests (D-004): Karve, Longship and the Ashlands longship.
     internal static bool IsSupportedBoat(ZNetView ship)
@@ -29,32 +28,17 @@ internal static class BoatIdentity
         return supported;
     }
 
-    /// The boat's id; the owner creates it when the ship has none. Empty when the ship is not valid, not supported or
-    /// has no id yet and this game does not own it.
-    internal static string GetOrCreateBoatId(ZNetView ship)
+    /// The boat's id, made from the ship's ZDO id. Empty when the ship is not valid or not a supported boat.
+    internal static string GetBoatId(ZNetView ship)
     {
         string id = string.Empty;
         if (IsSupportedBoat(ship))
         {
-            ZDO zdo = ship.GetZDO();
-            id = zdo.GetString(BoatIdHash, string.Empty);
-            if (!ChestKey.IsValidBoatId(id))
-            {
-                id = string.Empty;
-                if (ship.IsOwner())
-                {
-                    id = ChestKey.NewBoatId();
-                    zdo.Set(BoatIdHash, id);
-                    ModLog.State("boat id", "none", id, $"new id for {Utils.GetPrefabName(ship.gameObject)}");
-                }
-                else
-                {
-                    ModLog.Verbose($"BoatIdentity.GetOrCreateBoatId: ship {ship.name} has no id, not owner");
-                }
-            }
+            ZDOID uid = ship.GetZDO().m_uid;
+            id = ChestKey.BoatIdFromZdoid(uid.UserID, uid.ID);
         }
 
-        ModLog.Verbose($"BoatIdentity.GetOrCreateBoatId: returns id={id}");
+        ModLog.Verbose($"BoatIdentity.GetBoatId: returns id={id}");
         return id;
     }
 

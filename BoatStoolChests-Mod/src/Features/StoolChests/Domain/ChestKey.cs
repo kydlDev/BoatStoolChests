@@ -27,7 +27,7 @@ internal static class ChestKey
         return boatId + Separator + stoolIndex;
     }
 
-    /// True for a boat id made by NewBoatId: 32 lower case hex digits.
+    /// True for a boat id made by BoatIdFromZdoid: 32 lower case hex digits.
     internal static bool IsValidBoatId(string boatId)
     {
         bool valid = boatId != null && boatId.Length == BoatIdLength;
@@ -45,16 +45,17 @@ internal static class ChestKey
         return valid;
     }
 
-    /// A new unique boat id.
-    internal static string NewBoatId()
+    /// The boat id of a ship: its ZDO id (user id and counter, 16 hex digits each). It is unique, saved with the ship
+    /// and the same in every session; the server needs no write access to the ship to know it.
+    internal static string BoatIdFromZdoid(long userId, uint id)
     {
-        string id = Guid.NewGuid().ToString("N");
+        string boatId = $"{(ulong)userId:x16}{id:x16}";
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"ChestKey.NewBoatId: returns {id}");
+            RuleLog.Verbose($"ChestKey.BoatIdFromZdoid(userId={userId}, id={id}): returns {boatId}");
         }
 
-        return id;
+        return boatId;
     }
 
     /// Splits "boatId#index"; false for anything else (a bad id, no separator, a negative or non-numeric index).

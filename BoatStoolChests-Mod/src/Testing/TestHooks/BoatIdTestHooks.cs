@@ -16,7 +16,7 @@ internal static class BoatIdTestHooks
     [TestHook("BoatStoolChests.boat.remember")]
     private static string Remember(GameObject ship)
     {
-        _remembered = BoatIdentity.GetOrCreateBoatId(ship != null ? ship.GetComponent<ZNetView>() : null);
+        _remembered = BoatIdentity.GetBoatId(ship != null ? ship.GetComponent<ZNetView>() : null);
         return ChestKey.IsValidBoatId(_remembered) ? "remembered" : "FAIL: no id";
     }
 
@@ -24,7 +24,7 @@ internal static class BoatIdTestHooks
     [TestHook("BoatStoolChests.boat.sameAsRemembered")]
     private static string SameAsRemembered(GameObject ship)
     {
-        string id = BoatIdentity.GetOrCreateBoatId(ship != null ? ship.GetComponent<ZNetView>() : null);
+        string id = BoatIdentity.GetBoatId(ship != null ? ship.GetComponent<ZNetView>() : null);
         return id == _remembered && ChestKey.IsValidBoatId(id) ? "same" : "different";
     }
 
@@ -32,7 +32,7 @@ internal static class BoatIdTestHooks
     [TestHook("BoatStoolChests.boat.id")]
     private static string Id(GameObject ship)
     {
-        string id = BoatIdentity.GetOrCreateBoatId(ship != null ? ship.GetComponent<ZNetView>() : null);
+        string id = BoatIdentity.GetBoatId(ship != null ? ship.GetComponent<ZNetView>() : null);
         ModLog.Verbose($"BoatIdTestHooks.Id: id={id}");
         return ChestKey.IsValidBoatId(id) ? "id " + id : "none";
     }
@@ -41,7 +41,7 @@ internal static class BoatIdTestHooks
     [TestHook("BoatStoolChests.boat.key")]
     private static string Key(GameObject ship, int stoolIndex)
     {
-        string id = BoatIdentity.GetOrCreateBoatId(ship != null ? ship.GetComponent<ZNetView>() : null);
+        string id = BoatIdentity.GetBoatId(ship != null ? ship.GetComponent<ZNetView>() : null);
         int stools = BoatIdentity.GetStools(ship).Count;
         return ChestKey.IsValidBoatId(id) && stoolIndex >= 0 && stoolIndex < stools
             ? ChestKey.Format(id, stoolIndex)
