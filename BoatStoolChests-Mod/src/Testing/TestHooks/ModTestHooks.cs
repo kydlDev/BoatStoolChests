@@ -1,8 +1,6 @@
 // ModTestHooks.cs - the DrakesTestLab hooks of the BoatStoolChests suite.
 
 using BoatStoolChests.Bootstrap;
-using BoatStoolChests.Features.Example.Infrastructure;
-using BoatStoolChests.Presentation.Hub.Commands;
 using BoatStoolChests.Presentation.Hub.Registration;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
@@ -45,30 +43,12 @@ internal static class ModTestHooks
         return ModInstaller.Current != null && ModInstaller.Current.Features.IsRunning(id);
     }
 
-    /// Is the example tab registered in the KY hub right now (no stale tab after the feature stops)?
-    [TestHook("BoatStoolChests.exampleTab")]
-    private static bool ExampleTab()
+    /// Is the Chests page registered in the KY hub right now (no stale page after the feature stops)?
+    [TestHook("BoatStoolChests.chestsTab")]
+    private static bool ChestsTab()
     {
-        return KyHub.HasTab(Plugin.ModGuid, HubTabs.ExampleId);
-    }
-
-    /// EXAMPLE: the same path as the hub slider (dispatcher -> handler -> rules -> executor). Returns the response,
-    /// e.g. "Success: clamped into range".
-    [TestHook("BoatStoolChests.example.set")]
-    private static string ExampleSet(double value)
-    {
-        if (ModInstaller.Current == null)
-        {
-            return "Failed: mod not installed";
-        }
-
-        return ExampleCommands.SetValue(ModInstaller.Current.Deps.Commands, (float)value).ToString();
-    }
-
-    /// EXAMPLE: the current value.
-    [TestHook("BoatStoolChests.example.value")]
-    private static double ExampleValue()
-    {
-        return ExampleFeature.Instance != null ? ExampleFeature.Instance.Value : double.NaN;
+        bool registered = KyHub.HasTab(Plugin.ModGuid, HubTabs.ChestsId);
+        ModLog.Verbose($"ModTestHooks.ChestsTab: returns {registered}");
+        return registered;
     }
 }

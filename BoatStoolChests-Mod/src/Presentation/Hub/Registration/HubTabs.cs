@@ -1,10 +1,8 @@
 // HubTabs.cs - what this mod declares to the KydlCore KY hub (F6).
 
-using System;
 using BepInEx.Configuration;
 using BoatStoolChests.Bootstrap;
 using BoatStoolChests.Presentation.Hub.ViewModels;
-using BoatStoolChests.Ui;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
 
@@ -21,12 +19,12 @@ namespace BoatStoolChests.Presentation.Hub.Registration;
 /// </summary>
 internal static class HubTabs
 {
-    internal const string ExampleId = "example", SettingsId = "settings", ChestsId = "chests";
+    internal const string SettingsId = "settings", ChestsId = "chests";
 
-    // the Chests page comes right after the example tab
+    // the Chests page comes first
     private const int ChestsOrder = 10;
 
-    // the example tab takes the default order 0 (first); the settings tab goes last
+    // the settings tab goes last
     private const int SettingsOrder = 100;
 
     /// Once from ModInstaller.Install: the mod's title and its settings tab. Expected outcome: the settings tab is
@@ -39,16 +37,6 @@ internal static class HubTabs
             SettingsOrder);
         ModLog.Verbose("HubTabs: title + settings tab " + (settings != null ? "registered" : "FAILED"));
         return settings != null;
-    }
-
-    /// The example feature's tab (its Start). `page` builds the view model each time the tab is opened. Expected
-    /// outcome: the tab is registered.
-    internal static bool AddExampleTab(Func<ExamplePage> page)
-    {
-        KyTab tab = KyHub.AddTab(Plugin.ModGuid, ExampleId, Loc.T("boatstoolchests_tab_example"),
-            () => ExampleTabView.Build(k => Loc.T(k), page()));
-        ModLog.Verbose("HubTabs: example tab " + (tab != null ? "registered" : "FAILED"));
-        return tab != null;
     }
 
     /// The Chests page (stool chests feature Start): the boat you are on and the admin buttons, rebuilt every 2 s.
@@ -68,14 +56,6 @@ internal static class HubTabs
         return removed;
     }
 
-
-    /// The example feature's Stop. Expected outcome: the tab is gone (true also when it was never there).
-    internal static bool RemoveExampleTab()
-    {
-        bool removed = RemoveTab(ExampleId);
-        ModLog.Verbose($"HubTabs.RemoveExampleTab: returns {removed} - tab={ExampleId}");
-        return removed;
-    }
 
     /// Mod unload: every tab of this mod is removed. Expected outcome: the settings tab is gone.
     internal static bool UnregisterModPage()

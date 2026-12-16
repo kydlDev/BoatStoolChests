@@ -15,14 +15,7 @@ internal static class UiText
     {
         { "boatstoolchests_menu_title", "BoatStoolChests" },
         { "boatstoolchests_menu_footer", "Esc to close" },
-        { "boatstoolchests_tab_example", "Example" },
         { "boatstoolchests_tab_settings", "Settings" },
-        { "boatstoolchests_tab_example_section", "Example" },
-        {
-            "boatstoolchests_tab_example_note", "This is the starting tab of the mod in the KY hub (F6). Replace its " +
-                                                "content in ExampleTabView."
-        },
-        { "boatstoolchests_tab_example_slider", "Example value" },
         { "boatstoolchests_tab_chests", "Chests" },
         { "boatstoolchests_page_boat", "The boat you are on" },
         { "boatstoolchests_page_noboat", "Stand or sit on a Karve, Longship or Ashlands longship to see its chests." },

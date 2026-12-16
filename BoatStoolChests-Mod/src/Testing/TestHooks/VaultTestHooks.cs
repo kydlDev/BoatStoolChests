@@ -99,8 +99,8 @@ internal static class VaultTestHooks
         return result;
     }
 
-    /// Every crate this mod made: where it is and how its physics run: "crates 1: y 54.51 ground 53.00 kinematic
-    /// False sleeping False owner True".
+    /// Every crate this mod made: where it is and how its physics run: "crates 1: y 54.51 ground 53.00 kinematic False
+    /// sleeping False owner True".
     [TestHook("BoatStoolChests.vault.crates")]
     private static string Crates()
     {

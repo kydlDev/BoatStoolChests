@@ -2,9 +2,6 @@
 
 using System.Collections.Generic;
 using System.Globalization;
-using BoatStoolChests.Features.StoolChests.Domain;
-using BoatStoolChests.Features.StoolChests.Infrastructure;
-using BoatStoolChests.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -104,7 +101,7 @@ internal static class SeaTestHooks
         string result = "FAIL: no ship";
         if (boat != null && body != null)
         {
-            bool moving = body.velocity.magnitude > 0.5f;
+            bool moving = body.linearVelocity.magnitude > 0.5f;
             if (!moving)
             {
                 boat.Forward();
@@ -139,7 +136,7 @@ internal static class SeaTestHooks
         Rigidbody body = ship != null ? ship.GetComponent<Rigidbody>() : null;
         if (body != null)
         {
-            body.velocity = Vector3.zero;
+            body.linearVelocity = Vector3.zero;
             body.angularVelocity = Vector3.zero;
         }
 
@@ -196,39 +193,6 @@ internal static class SeaTestHooks
         float metres = ship != null ? Vector3.Distance(ship.transform.position, _mark) : 0f;
         string result = $"moved {metres.ToString("0", CultureInfo.InvariantCulture)} m";
         ModLog.Verbose($"SeaTestHooks.Moved: {result}");
-        return result;
-    }
-
-    /// Where the chests are compared with the stools of the ship: "3 chests within 1 m of their stools".
-    [TestHook("BoatStoolChests.sea.chestsAtStools")]
-    private static string ChestsAtStools(GameObject ship)
-    {
-        ZNetView view = ship != null ? ship.GetComponent<ZNetView>() : null;
-        string id = view != null && view.GetZDO() != null
-            ? view.GetZDO().GetString(BoatIdentity.BoatIdHash, string.Empty)
-            : string.Empty;
-        List<Chair> stools = ship != null ? BoatIdentity.GetStools(ship) : new List<Chair>();
-        int near = 0;
-        float worst = 0f;
-        for (int i = 0; i < stools.Count && id.Length > 0; i++)
-        {
-            string key = ChestKey.Format(id, i);
-            foreach (Container chest in Object.FindObjectsByType<Container>(FindObjectsSortMode.None))
-            {
-                ZNetView chestView = chest.GetComponent<ZNetView>();
-                if (chestView != null && chestView.GetZDO() != null &&
-                    chestView.GetZDO().GetString(StoolChestController.KeyHash) == key)
-                {
-                    float distance = Vector3.Distance(chest.transform.position, stools[i].transform.position);
-                    worst = Mathf.Max(worst, distance);
-                    near += distance < 1f ? 1 : 0;
-                }
-            }
-        }
-
-        string result =
-            $"{near} chests within 1 m of their stools (worst {worst.ToString("0.0", CultureInfo.InvariantCulture)} m)";
-        ModLog.Verbose($"SeaTestHooks.ChestsAtStools: {result}");
         return result;
     }
 }

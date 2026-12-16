@@ -2,7 +2,6 @@
 
 using BepInEx.Configuration;
 using BoatStoolChests.Core;
-using BoatStoolChests.Features.Example.Infrastructure;
 using BoatStoolChests.Features.StoolChests.Infrastructure;
 using BoatStoolChests.Presentation.Hub.Registration;
 using KydlCore.Common;
@@ -46,7 +45,6 @@ internal sealed class ModInstaller
     {
         Current = this;
         bool page = HubTabs.RegisterModPage(_config);
-        Add(new ExampleFeature(Deps));
         Add(new StoolChestsFeature());
         bool started = Refresh();
         ModLog.Verbose("ModInstaller: installed " + Features.Count + " feature(s), hub page " + page + ", " +

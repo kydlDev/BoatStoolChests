@@ -22,9 +22,6 @@ internal static class ModSettings
     private const int SectionKeyPair = 2;
 
     // --- dev-only fixed values (Tunables): not in the config file, KydlTools changes them for testing
-    internal static readonly Tunable<float> ExampleSpeed = new("Example", "ExampleSpeed", 1f, 0f, 10f,
-        "Example dev-only value (0-10, with a range as PROJECT_RULES 11 asks): replace or remove. Read it with " +
-        "ModSettings.ExampleSpeed.Value.");
 
     // [General]
     internal static ConfigEntry<bool> EnableMod { get; private set; }

@@ -37,8 +37,8 @@
       "args": {
         "mod": "com.kydldev.BoatStoolChests"
       },
-      "contains": "example",
-      "label": "example tab"
+      "contains": "chests",
+      "label": "Chests page"
     },
     {
       "do": "hook",
@@ -52,8 +52,8 @@
     {
       "do": "check",
       "check": "uiVisible",
-      "text": "Example",
-      "label": "the example page is drawn"
+      "text": "Chests",
+      "label": "the Chests tab is drawn"
     },
     {
       "do": "hook",
