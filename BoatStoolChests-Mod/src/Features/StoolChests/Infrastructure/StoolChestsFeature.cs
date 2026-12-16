@@ -4,6 +4,7 @@ using BoatStoolChests.Configuration;
 using BoatStoolChests.Core;
 using KydlCore.Common;
 using KydlCore.Core;
+using UnityEngine;
 
 namespace BoatStoolChests.Features.StoolChests.Infrastructure;
 
@@ -14,6 +15,7 @@ namespace BoatStoolChests.Features.StoolChests.Infrastructure;
 internal sealed class StoolChestsFeature : IFeature
 {
     internal const string FeatureId = "stoolchests";
+    private GameObject _host;
 
     private bool _running;
 
@@ -33,7 +35,10 @@ internal sealed class StoolChestsFeature : IFeature
 
     public bool Start()
     {
-        ModLog.State("stool chests feature", "stopped", "started", "no chests are created yet (T-008)");
+        ModLog.State("stool chests feature", "stopped", "started", "the controller runs on the server only");
+        _host = new GameObject("BoatStoolChests.Controller");
+        Object.DontDestroyOnLoad(_host);
+        _host.AddComponent<StoolChestController>();
         _running = true;
         ModLog.Verbose($"StoolChestsFeature.Start: returns running={_running}");
         return _running;
@@ -41,7 +46,9 @@ internal sealed class StoolChestsFeature : IFeature
 
     public bool Stop()
     {
-        ModLog.State("stool chests feature", "started", "stopped", "nothing to remove yet");
+        ModLog.State("stool chests feature", "started", "stopped", "controller removed, chests stay in the world");
+        Object.Destroy(_host);
+        _host = null;
         _running = false;
         ModLog.Verbose($"StoolChestsFeature.Stop: returns running={_running}");
         return !_running;

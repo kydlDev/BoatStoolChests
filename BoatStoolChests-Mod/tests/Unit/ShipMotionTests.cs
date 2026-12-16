@@ -22,7 +22,7 @@ public class ShipMotionTests
     [TestCase(ChestState.Placed, 0f, ChestState.Placed)]
     public void Decide_PlacedChestsAreStowedOnlyWhenTheShipSails(ChestState now, float speed, ChestState expected)
     {
-        Assert.That(ShipMotion.Decide(now, speed, 0f), Is.EqualTo(expected));
+        Assert.That(ShipMotion.Decide(now, speed, 0f, 0f), Is.EqualTo(expected));
     }
 
     [TestCase(2.9f, ChestState.Stowed)]
@@ -30,12 +30,26 @@ public class ShipMotionTests
     [TestCase(10f, ChestState.Placed)]
     public void Decide_StowedChestsAreRePlacedAfterThreeStillSeconds(float stillFor, ChestState expected)
     {
-        Assert.That(ShipMotion.Decide(ChestState.Stowed, 0f, stillFor), Is.EqualTo(expected));
+        Assert.That(ShipMotion.Decide(ChestState.Stowed, 0f, stillFor, 0f), Is.EqualTo(expected));
     }
 
     [Test]
     public void Decide_ASailingShipNeverGetsItsChestsBack()
     {
-        Assert.That(ShipMotion.Decide(ChestState.Stowed, 3f, 0f), Is.EqualTo(ChestState.Stowed));
+        Assert.That(ShipMotion.Decide(ChestState.Stowed, 3f, 0f, 0f), Is.EqualTo(ChestState.Stowed));
+    }
+
+    [TestCase(0.9f, ChestState.Placed)]
+    [TestCase(1f, ChestState.Placed)]
+    [TestCase(1.1f, ChestState.Stowed)]
+    public void Decide_APlacedShipThatDriftsTooFarIsStowedEvenWhenSlow(float drift, ChestState expected)
+    {
+        Assert.That(ShipMotion.Decide(ChestState.Placed, 0.2f, 0f, drift), Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void Decide_DriftDoesNotMatterForStowedChests()
+    {
+        Assert.That(ShipMotion.Decide(ChestState.Stowed, 0f, 1f, 50f), Is.EqualTo(ChestState.Stowed));
     }
 }

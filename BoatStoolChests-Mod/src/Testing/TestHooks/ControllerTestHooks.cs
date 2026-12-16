@@ -1,0 +1,102 @@
+// ControllerTestHooks.cs - DrakesTestLab hooks for the stool chest controller (T-008).
+
+using System.Linq;
+using BoatStoolChests.Features.StoolChests.Domain;
+using BoatStoolChests.Features.StoolChests.Infrastructure;
+using BoatStoolChests.Integrations.Valheim;
+using KydlCore.Common;
+using UnityEngine;
+
+namespace BoatStoolChests.Testing.TestHooks;
+
+/// <summary>Hooks that look at the real chests the controller placed and drive them like a player would.</summary>
+internal static class ControllerTestHooks
+{
+    private const float Reach = 15f;
+
+    /// The stool chests of the ship near it right now: "3 chests, 3 items".
+    [TestHook("BoatStoolChests.ctrl.chestsNear")]
+    private static string ChestsNear(GameObject ship)
+    {
+        Container[] chests = ChestsOf(ship);
+        int items = chests.Sum(c => c.GetInventory() != null ? c.GetInventory().NrOfItems() : 0);
+        string result = $"{chests.Length} chests, {items} items";
+        ModLog.Verbose($"ControllerTestHooks.ChestsNear: {result}");
+        return result;
+    }
+
+    /// Puts three items into the chest of stool 0 the way a player's move would save them: "filled".
+    [TestHook("BoatStoolChests.ctrl.fillFirst")]
+    private static string FillFirst(GameObject ship)
+    {
+        string id = BoatId(ship);
+        Container chest = ChestsOf(ship).FirstOrDefault(c => KeyOf(c) == ChestKey.Format(id, 0));
+        if (chest == null)
+        {
+            return "FAIL: no chest for stool 0";
+        }
+
+        ZNetView view = chest.GetComponent<ZNetView>();
+        view.ClaimOwnership();
+        Inventory inventory = new("ctrl-fill", null, 5, 2);
+        inventory.AddItem("Wood", 20, 1, 0, 0L, string.Empty, new Vector2i(0, 0), false);
+        inventory.AddItem("Resin", 5, 1, 0, 0L, string.Empty, new Vector2i(2, 0), false);
+        inventory.AddItem("Stone", 7, 1, 0, 0L, string.Empty, new Vector2i(4, 1), false);
+        ZPackage package = new();
+        inventory.Save(package);
+        view.GetZDO().Set(ZDOVars.s_items, package.GetArray());
+        ModLog.Verbose($"ControllerTestHooks.FillFirst: chest {KeyOf(chest)} filled with 3 items");
+        return "filled";
+    }
+
+    /// What the journal file says about stool 0 of the ship: "journal has stool 0 with 3 cells".
+    [TestHook("BoatStoolChests.ctrl.journal")]
+    private static string Journal(GameObject ship)
+    {
+        string key = ChestKey.Format(BoatId(ship), 0);
+        JournalChest chest = JournalFile.Load().FirstOrDefault(c => c.Key == key);
+        string result = chest == null
+            ? "journal has no stool 0"
+            : $"journal has stool 0 with {chest.Cells.Count} cells";
+        ModLog.Verbose($"ControllerTestHooks.Journal: {result}");
+        return result;
+    }
+
+    /// Removes the ship's chests and forgets the ship: "removed 3".
+    [TestHook("BoatStoolChests.ctrl.removeChests")]
+    private static string RemoveChests(GameObject ship)
+    {
+        StoolChestController controller = StoolChestController.Instance;
+        ZNetView view = ship != null ? ship.GetComponent<ZNetView>() : null;
+        if (controller == null || view == null)
+        {
+            return "FAIL: no controller or no ship";
+        }
+
+        return $"removed {controller.Remove(BoatId(ship), view.GetZDO().m_uid)}";
+    }
+
+    private static string BoatId(GameObject ship)
+    {
+        ZNetView view = ship != null ? ship.GetComponent<ZNetView>() : null;
+        return view != null && view.GetZDO() != null
+            ? view.GetZDO().GetString(BoatIdentity.BoatIdHash, string.Empty)
+            : "";
+    }
+
+    private static string KeyOf(Container chest)
+    {
+        ZNetView view = chest.GetComponent<ZNetView>();
+        return view != null && view.GetZDO() != null ? view.GetZDO().GetString(StoolChestController.KeyHash) : "";
+    }
+
+    private static Container[] ChestsOf(GameObject ship)
+    {
+        string id = BoatId(ship);
+        return ship == null || id.Length == 0
+            ? new Container[0]
+            : Object.FindObjectsByType<Container>(FindObjectsSortMode.None).Where(c =>
+                    KeyOf(c).StartsWith(id) && Vector3.Distance(c.transform.position, ship.transform.position) < Reach)
+                .ToArray();
+    }
+}

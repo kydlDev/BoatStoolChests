@@ -17,14 +17,16 @@ internal static class BoatIdentity
 {
     internal const string StoolName = "$piece_stool";
 
-    private static readonly string[] SupportedBoats = { "Karve", "VikingShip", "VikingShip_Ashlands" };
-    private static readonly int BoatIdHash = "BoatStoolChests_boatId".GetStableHashCode();
+    internal static readonly int BoatIdHash = "BoatStoolChests_boatId".GetStableHashCode();
+
+    /// The prefab names of the boats that get stool chests.
+    internal static readonly string[] SupportedBoatNames = { "Karve", "VikingShip", "VikingShip_Ashlands" };
 
     /// True for the boats that get stool chests (D-004): Karve, Longship and the Ashlands longship.
     internal static bool IsSupportedBoat(ZNetView ship)
     {
         string prefab = ship != null && ship.IsValid() ? Utils.GetPrefabName(ship.gameObject) : string.Empty;
-        bool supported = SupportedBoats.Contains(prefab);
+        bool supported = SupportedBoatNames.Contains(prefab);
         ModLog.Verbose($"BoatIdentity.IsSupportedBoat: prefab={prefab}, returns {supported}");
         return supported;
     }
@@ -56,6 +58,47 @@ internal static class BoatIdentity
 
         ModLog.Verbose($"BoatIdentity.GetOrCreateBoatId: returns id={id}");
         return id;
+    }
+
+    /// The id of the ship ZDO; when it has none the SERVER claims the ZDO for a moment, writes a new id and lets go
+    /// (the game hands server owned ZDOs back to a player nearby). Empty when the claim did not give this game the ZDO.
+    internal static string EnsureBoatId(ZDO zdo)
+    {
+        string id = zdo.GetString(BoatIdHash, string.Empty);
+        if (!ChestKey.IsValidBoatId(id))
+        {
+            id = string.Empty;
+            if (!zdo.IsOwner())
+            {
+                zdo.SetOwner(ZDOMan.GetSessionID());
+            }
+
+            if (zdo.IsOwner())
+            {
+                id = ChestKey.NewBoatId();
+                zdo.Set(BoatIdHash, id);
+                ModLog.State("boat id", "none", id, "written by the server after a short ownership claim");
+            }
+        }
+
+        ModLog.Verbose($"BoatIdentity.EnsureBoatId: ZDO {zdo.m_uid}, returns id={id}");
+        return id;
+    }
+
+    /// Position and rotation of every stool relative to the ship root, in stable stool order. Works on the prefab, so
+    /// the server needs no ship object in the world.
+    internal static List<(Vector3 Position, Quaternion Rotation)> GetStoolOffsets(GameObject prefab)
+    {
+        var offsets = new List<(Vector3, Quaternion)>();
+        foreach (Chair stool in GetStools(prefab))
+        {
+            Transform root = prefab.transform;
+            offsets.Add((root.InverseTransformPoint(stool.transform.position),
+                Quaternion.Inverse(root.rotation) * stool.transform.rotation));
+        }
+
+        ModLog.Verbose($"BoatIdentity.GetStoolOffsets: prefab={prefab.name}, returns {offsets.Count} offsets");
+        return offsets;
     }
 
     /// The boat's stools in stable order: the list index is the stool index of the chest key.

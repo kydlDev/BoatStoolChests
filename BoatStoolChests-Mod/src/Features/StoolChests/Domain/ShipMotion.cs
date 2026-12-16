@@ -27,6 +27,9 @@ internal static class ShipMotion
     /// Seconds a ship has to be still before its chests are placed.
     internal const float StillSeconds = 3f;
 
+    /// Metres the stools may drift away from where the chests were placed before they are stowed again.
+    internal const float DriftLimit = 1f;
+
     /// The seconds the ship has now been still: grows while it is slower than StillSpeed, otherwise starts again.
     internal static float StillFor(float stillFor, float speed, float deltaSeconds)
     {
@@ -41,10 +44,10 @@ internal static class ShipMotion
     }
 
     /// The state the chests should be in now.
-    internal static ChestState Decide(ChestState current, float speed, float stillFor)
+    internal static ChestState Decide(ChestState current, float speed, float stillFor, float driftMeters)
     {
         ChestState next = current;
-        if (current == ChestState.Placed && speed > MoveSpeed)
+        if (current == ChestState.Placed && (speed > MoveSpeed || driftMeters > DriftLimit))
         {
             next = ChestState.Stowed;
         }
@@ -55,7 +58,8 @@ internal static class ShipMotion
 
         if (RuleLog.IsOn())
         {
-            RuleLog.Verbose($"ShipMotion.Decide(current={current}, speed={speed}, stillFor={stillFor}): " +
+            RuleLog.Verbose($"ShipMotion.Decide(current={current}, speed={speed}, stillFor={stillFor}, " +
+                            $"drift={driftMeters}): " +
                             $"returns {next}");
         }
 
