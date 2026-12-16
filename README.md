@@ -1,6 +1,6 @@
 # BoatStoolChests
 
-TBD - ask the user and update this line.
+Adds an inventory chest to every stool on the vanilla boats (Karve, Longship, Ashlands longship). In development.
 
 ## Features
 - (fill in)
