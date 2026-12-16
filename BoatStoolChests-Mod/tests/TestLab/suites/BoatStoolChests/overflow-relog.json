@@ -1,6 +1,6 @@
 {
   "name": "overflow-relog",
-  "description": "D-007: items outside a vanilla chest's grid are still in it after logging out and back in",
+  "description": "D-008: logging out and in keeps the saved data of a chest untouched; the reloaded chest still shows only the items inside its width",
   "timeout": 150,
   "steps": [
     { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" },
@@ -9,12 +9,12 @@
     { "do": "hook", "name": "BoatStoolChests.overflow.fill", "args": { "chest": "chest" },
       "contains": "wrote 5 items", "label": "five items written" },
     { "do": "wait", "until": { "check": "hook", "name": "BoatStoolChests.overflow.loaded", "args": { "chest": "chest" },
-        "expect": "5 items, grid 5x4" }, "timeout": 8 },
+        "expect": "3 items, grid 5x4" }, "timeout": 8 },
     { "do": "relog", "timeout": 90 },
     { "do": "wait", "until": { "check": "hook", "name": "BoatStoolChests.overflow.loaded", "args": { "chest": "chest" },
-        "expect": "5 items, grid 5x4" }, "timeout": 20 },
+        "expect": "3 items, grid 5x4" }, "timeout": 20 },
     { "do": "hook", "name": "BoatStoolChests.overflow.zdoItems", "args": { "chest": "chest" },
-      "expect": "5 items", "label": "all five survived the relog" },
+      "expect": "5 items", "label": "all five are still in the saved data after the relog" },
     { "do": "cleanArena" }
   ],
   "asserts": [
