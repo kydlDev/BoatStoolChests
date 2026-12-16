@@ -36,9 +36,9 @@ overview that shows every chest of the boat as one inventory. **In development, 
 Edits to the file are picked up while the game runs.
 
 ## Multiplayer
-Stool chests and the mast overview need the mod on the server **and** on the player's PC. Players without the mod can
-join a modded server and use the vanilla boat chest only. Whether a crate on the deck can give them the overview too is
-being tested.
+With the mod **only on the server**, every player (also console players and players without the mod) gets the stool chests: sit on a stool and open the boat chest, and it shows that stool's chest. Sit at the mast and open the boat chest for the overview of all chests. Only one such player per boat can have the boat chest open at a time, and the chest shows in the boat chest's width.
+
+With the mod on the server **and** your PC you also get Shift+E on the stools and the mast overview without sitting down (in development).
 
 ## Bug reports
 Turn on `[DebugLog] Enable`, reproduce the problem, and attach `BepInEx/LogOutput.log`.
