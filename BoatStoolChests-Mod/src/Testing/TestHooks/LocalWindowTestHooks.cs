@@ -1,10 +1,13 @@
 // LocalWindowTestHooks.cs - DrakesTestLab hooks for stage A of D-027: the chest window that exists only on this PC.
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using BoatStoolChests.Integrations.Valheim;
+using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
+using Object = UnityEngine.Object;
 
 namespace BoatStoolChests.Testing.TestHooks;
 
@@ -18,6 +21,8 @@ internal static class LocalWindowTestHooks
     private static int _closes;
     private static byte[] _lastBytes = new byte[0];
     private static bool _listening;
+
+    private static Harmony _watch;
 
     /// Opens a 5x2 window with 7 Wood: "shown True".
     [TestHook("BoatStoolChests.local.open")]
@@ -113,5 +118,32 @@ internal static class LocalWindowTestHooks
                 .OrderBy(g => g.Key).Select(g => $"{g.Key} {g.Sum(i => i.m_stack)}"));
         ModLog.Verbose($"LocalWindowTestHooks.Describe: returns {text}");
         return text;
+    }
+
+    /// Logs the call stack of whoever destroys the local window's object (probe): "watching".
+    [TestHook("BoatStoolChests.local.watchDestroy")]
+    private static string WatchDestroy()
+    {
+        if (_watch == null)
+        {
+            _watch = new Harmony("BoatStoolChests.probe.destroy");
+            var prefix = new HarmonyMethod(typeof(LocalWindowTestHooks), nameof(DestroyPrefix));
+            _watch.Patch(AccessTools.Method(typeof(Object), nameof(Object.Destroy),
+                new[] { typeof(Object), typeof(float) }), prefix);
+            _watch.Patch(AccessTools.Method(typeof(ZNetScene), nameof(ZNetScene.Destroy)), prefix);
+        }
+
+        ModLog.Verbose("LocalWindowTestHooks.WatchDestroy: returns watching");
+        return "watching";
+    }
+
+    private static void DestroyPrefix(Object __0)
+    {
+        GameObject go = __0 as GameObject ?? (__0 as Component)?.gameObject;
+        if (go != null && go.name == "BoatStoolChests.LocalChest")
+        {
+            ModLog.Warn($"LocalWindowTestHooks.DestroyPrefix: {__0.GetType().Name} destroyed by " +
+                        Environment.StackTrace);
+        }
     }
 }

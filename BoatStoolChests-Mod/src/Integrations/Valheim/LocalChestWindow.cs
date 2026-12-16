@@ -2,6 +2,7 @@
 // over a container that is never sent to the network.
 
 using System;
+using System.Collections.Generic;
 using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
@@ -65,6 +66,14 @@ internal static class LocalChestWindow
                 ZNetView.FinishGhostInit();
                 ZNetView.m_initZDO = null;
             }
+
+            // ghost init does not keep it out of ZNetScene for every path: take it off the networked list, or the next
+            // ZNetScene.RemoveObjects pass destroys it (its ZDO is in no sector the scene keeps)
+            var instances =
+                (Dictionary<ZDO, ZNetView>)AccessTools.Field(typeof(ZNetScene), "m_instances")
+                    .GetValue(ZNetScene.instance);
+            bool listed = instances.Remove(zdo);
+            ModLog.Verbose($"LocalChestWindow.Open: removed from ZNetScene instances {listed}");
 
             Inventory inventory = Chest.GetInventory();
             if (inventory != null)
