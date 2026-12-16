@@ -1,0 +1,24 @@
+{
+  "name": "chests-page-shot",
+  "description": "Visual approval (rule 52): the F6 Chests page while the player stands on a filled Karve, as host (admin buttons shown)",
+  "timeout": 60,
+  "steps": [
+    { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "hook", "name": "BoatStoolChests.s1.unforce", "expect": "unforced" },
+    { "do": "spawn", "prefab": "Karve", "dz": 6, "owner": "me", "as": "ship" },
+    { "do": "wait", "seconds": 3 },
+    { "do": "hook", "name": "BoatStoolChests.s1.fill", "args": { "ship": "ship" }, "expect": "filled" },
+    { "do": "hook", "name": "BoatStoolChests.seat.sit", "args": { "ship": "ship", "index": 1 }, "contains": "attached True" },
+    { "do": "wait", "seconds": 2 },
+    { "do": "hook", "name": "kc.hubOpen", "args": { "mod": "com.kydldev.BoatStoolChests", "tab": "chests" }, "expect": true },
+    { "do": "wait", "seconds": 3 },
+    { "do": "check", "check": "uiVisible", "text": "Restore empty chests from the journal", "label": "admin button drawn" },
+    { "do": "screenshot", "name": "chests-page", "clean": true },
+    { "do": "hook", "name": "kc.hubClose" },
+    { "do": "hook", "name": "BoatStoolChests.seat.stand", "expect": "standing, attached False" },
+    { "do": "cleanArena" }
+  ],
+  "asserts": [
+    { "check": "noErrors", "source": "BoatStoolChests" }
+  ]
+}
