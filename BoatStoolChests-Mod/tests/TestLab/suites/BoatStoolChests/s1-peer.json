@@ -1,0 +1,23 @@
+{
+  "name": "s1-peer",
+  "description": "D-022: a second client (Bjornita, vanilla open request) on stool 0 gets stool 0's items in the boat chest and the server grants the opening",
+  "timeout": 120,
+  "steps": [
+    { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "peerJoin", "proxy": false },
+    { "do": "spawn", "prefab": "Karve", "dz": 6, "owner": "me", "as": "ship" },
+    { "do": "wait", "seconds": 3 },
+    { "do": "hook", "name": "BoatStoolChests.s1.fill", "args": { "ship": "ship" }, "expect": "filled" },
+    { "do": "hook", "name": "BoatStoolChests.s1.force", "args": { "who": "Bjornita", "view": 1 }, "contains": "forced" },
+    { "do": "peerRpc", "target": "ship", "method": "RPC_RequestOpen", "args": [ "@Bjornita" ], "types": [ "long" ] },
+    { "do": "wait", "seconds": 3 },
+    { "do": "check", "check": "peerReceived", "method": "RPC_OpenResponse", "types": [ "bool" ], "args": [ true ], "label": "she may open it" },
+    { "do": "hook", "name": "BoatStoolChests.s1.state", "args": { "ship": "ship" },
+      "contains": "shown 1 | view Wood 7 | boat Stone 3", "label": "her boat chest shows stool 0" },
+    { "do": "peerLeave" },
+    { "do": "cleanArena" }
+  ],
+  "asserts": [
+    { "check": "noErrors", "source": "BoatStoolChests" }
+  ]
+}

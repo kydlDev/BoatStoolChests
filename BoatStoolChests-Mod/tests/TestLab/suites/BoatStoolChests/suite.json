@@ -18,14 +18,7 @@
     "example-command",
     "overflow-hidden-slots",
     "overflow-relog",
-    "stow-prototype",
     "boat-id",
-    "chest-size",
-    "stow-controller",
-    "chests-relog",
-    "repack-closed",
-    "boat-break",
-    "sea-trial",
-    "probe-boat-chest", "probe-crate-follow", "probe-seat"
+    "probe-boat-chest", "probe-crate-follow", "probe-seat", "s1-local", "s1-peer"
   ]
 }

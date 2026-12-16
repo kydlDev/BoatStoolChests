@@ -2,9 +2,9 @@
 
 using BoatStoolChests.Configuration;
 using BoatStoolChests.Core;
+using BoatStoolChests.Integrations.Valheim;
 using KydlCore.Common;
 using KydlCore.Core;
-using UnityEngine;
 
 namespace BoatStoolChests.Features.StoolChests.Infrastructure;
 
@@ -15,7 +15,6 @@ namespace BoatStoolChests.Features.StoolChests.Infrastructure;
 internal sealed class StoolChestsFeature : IFeature
 {
     internal const string FeatureId = "stoolchests";
-    private GameObject _host;
 
     private bool _running;
 
@@ -35,10 +34,8 @@ internal sealed class StoolChestsFeature : IFeature
 
     public bool Start()
     {
-        ModLog.State("stool chests feature", "stopped", "started", "the controller runs on the server only");
-        _host = new GameObject("BoatStoolChests.Controller");
-        Object.DontDestroyOnLoad(_host);
-        _host.AddComponent<StoolChestController>();
+        ModLog.State("stool chests feature", "stopped", "started", "boat chest views on the server (D-022)");
+        VanillaChestViews.Active = true;
         _running = true;
         ModLog.Verbose($"StoolChestsFeature.Start: returns running={_running}");
         return _running;
@@ -46,9 +43,9 @@ internal sealed class StoolChestsFeature : IFeature
 
     public bool Stop()
     {
-        ModLog.State("stool chests feature", "started", "stopped", "controller removed, chests stay in the world");
-        Object.Destroy(_host);
-        _host = null;
+        ModLog.State("stool chests feature", "started", "stopped", "boat chest views off, stored items stay");
+        VanillaChestViews.Active = false;
+        VanillaChestViews.ClearForced();
         _running = false;
         ModLog.Verbose($"StoolChestsFeature.Stop: returns running={_running}");
         return !_running;
