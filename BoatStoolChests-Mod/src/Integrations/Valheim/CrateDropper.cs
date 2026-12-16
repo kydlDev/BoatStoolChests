@@ -45,7 +45,7 @@ internal static class CrateDropper
             int hash = CratePrefab.GetStableHashCode();
             foreach (Inventory crate in crates)
             {
-                Vector3 at = position + Vector3.up * 1f + Vector3.right * (Spread * made);
+                Vector3 at = RestingPoint(position + Vector3.right * (Spread * made));
                 ZDO zdo = ZDOMan.instance.CreateNewZDO(at, hash);
                 zdo.SetPrefab(hash);
                 zdo.Persistent = true;
@@ -59,5 +59,17 @@ internal static class CrateDropper
 
         ModLog.Verbose($"CrateDropper.Drop: {inventories.Count} inventories at {position}, returns {made} crates");
         return made;
+    }
+
+    /// Where a crate rests at this spot: on the ground, or on the water surface where water is higher (the crate's
+    /// pivot is its bottom). A crate made from a ZDO starts asleep with gravity off until its owner is settled, so it
+    /// must not be placed in the air: on land it would hang there, at sea Floating wakes it.
+    internal static Vector3 RestingPoint(Vector3 spot)
+    {
+        float ground = ZoneSystem.instance != null ? ZoneSystem.instance.GetGroundHeight(spot) : spot.y;
+        float rest = Mathf.Max(ground, Floating.GetLiquidLevel(spot)) + 0.02f;
+        var point = new Vector3(spot.x, rest, spot.z);
+        ModLog.Verbose($"CrateDropper.RestingPoint: spot {spot}, ground {ground:F2}, returns {point}");
+        return point;
     }
 }

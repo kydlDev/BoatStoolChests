@@ -124,7 +124,7 @@ internal static class VaultTestHooks
         return result;
     }
 
-    /// "landed" when every crate of this mod is within 1 m of the ground (or floating on water), else the height.
+    /// "landed" when every crate of this mod is within 0.2 m of the ground (or floating on water), else the height.
     [TestHook("BoatStoolChests.vault.landed")]
     private static string Landed()
     {
@@ -140,7 +140,7 @@ internal static class VaultTestHooks
             }
         }
 
-        string result = worst < 1f ? "landed" : $"FAIL: a crate hangs {worst:F2} m above the ground";
+        string result = worst < 0.2f ? "landed" : $"FAIL: a crate hangs {worst:F2} m above the ground";
         ModLog.Verbose($"VaultTestHooks.Landed: returns {result}");
         return result;
     }

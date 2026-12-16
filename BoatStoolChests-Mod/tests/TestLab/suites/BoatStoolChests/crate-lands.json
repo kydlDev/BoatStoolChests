@@ -15,6 +15,8 @@
     { "do": "wait", "seconds": 5 },
     { "do": "hook", "name": "BoatStoolChests.vault.crates", "regex": "crates 1: y (\\d+\\.\\d+) ground", "label": "5 s later" },
     { "do": "hook", "name": "BoatStoolChests.vault.landed", "contains": "landed", "label": "the crate is on the ground" },
+    { "do": "pressKey", "key": "PageUp", "label": "GameProbe picture of the landed crate" },
+    { "do": "wait", "seconds": 3 },
     { "do": "hook", "name": "BoatStoolChests.ctrl.removeCrates", "expect": "removed 1" },
     { "do": "cleanArena" }
   ],
