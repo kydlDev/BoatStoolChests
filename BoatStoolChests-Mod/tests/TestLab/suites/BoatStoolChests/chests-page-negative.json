@@ -4,19 +4,59 @@
   "timeout": 60,
   "expectFailure": "Stand or sit on a Karve",
   "steps": [
-    { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" },
-    { "do": "hook", "name": "BoatStoolChests.s1.unforce", "expect": "unforced" },
-    { "do": "spawn", "prefab": "Karve", "dz": 6, "owner": "me", "as": "ship" },
-    { "do": "wait", "seconds": 3 },
-    { "do": "hook", "name": "BoatStoolChests.seat.sit", "args": { "ship": "ship", "index": 1 }, "contains": "attached True" },
-    { "do": "wait", "seconds": 2 },
-    { "do": "hook", "name": "kc.hubOpen", "args": { "mod": "com.kydldev.BoatStoolChests", "tab": "chests" }, "expect": true },
-    { "do": "wait", "seconds": 3 },
-    { "do": "check", "check": "screenText", "contains": "Stand or sit on a Karve", "label": "asks for the wrong page's text" },
-    { "do": "hook", "name": "kc.hubClose" },
-    { "do": "cleanArena" }
+    {
+      "do": "use",
+      "block": "boatStart"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.seat.sit",
+      "args": {
+        "ship": "ship",
+        "index": 1
+      },
+      "contains": "attached True"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "kc.hubOpen",
+      "args": {
+        "mod": "com.kydldev.BoatStoolChests",
+        "tab": "chests"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "contains": "Stand or sit on a Karve",
+      "label": "asks for the wrong page's text"
+    },
+    {
+      "do": "hook",
+      "name": "kc.hubClose"
+    },
+    {
+      "do": "cleanArena"
+    }
   ],
   "asserts": [
-    { "check": "noErrors", "source": "BoatStoolChests" }
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "BoatStoolChests"
+    }
   ]
 }

@@ -1,0 +1,16 @@
+{
+  "steps": [
+    {
+      "do": "use",
+      "block": "boatStart"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.fill",
+      "args": {
+        "ship": "ship"
+      },
+      "expect": "filled"
+    }
+  ]
+}

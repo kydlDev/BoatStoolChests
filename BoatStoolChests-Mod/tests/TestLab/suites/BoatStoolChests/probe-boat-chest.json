@@ -3,15 +3,61 @@
   "description": "Finding: how the boat's own chest is stored (own ZDO or the ship's ZDO) for Karve, Longship and Ashlands longship",
   "timeout": 120,
   "steps": [
-    { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" },
-    { "do": "spawn", "prefab": "Karve", "dz": 10, "owner": "me", "as": "karve" },
-    { "do": "spawn", "prefab": "VikingShip", "dz": 30, "owner": "me", "as": "long" },
-    { "do": "wait", "seconds": 3 },
-    { "do": "hook", "name": "BoatStoolChests.ctrl.probeBoatChest", "args": { "ship": "karve" }, "regex": "^containers", "label": "Karve" },
-    { "do": "hook", "name": "BoatStoolChests.ctrl.probeBoatChest", "args": { "ship": "long" }, "regex": "^containers", "label": "Longship" },
-    { "do": "cleanArena" }
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Karve",
+      "dz": 10,
+      "owner": "me",
+      "as": "karve"
+    },
+    {
+      "do": "spawn",
+      "prefab": "VikingShip",
+      "dz": 30,
+      "owner": "me",
+      "as": "long"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.ctrl.probeBoatChest",
+      "args": {
+        "ship": "karve"
+      },
+      "regex": "^containers",
+      "label": "Karve"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.ctrl.probeBoatChest",
+      "args": {
+        "ship": "long"
+      },
+      "regex": "^containers",
+      "label": "Longship"
+    },
+    {
+      "do": "cleanArena"
+    }
   ],
   "asserts": [
-    { "check": "noErrors", "source": "BoatStoolChests" }
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "BoatStoolChests"
+    }
   ]
 }

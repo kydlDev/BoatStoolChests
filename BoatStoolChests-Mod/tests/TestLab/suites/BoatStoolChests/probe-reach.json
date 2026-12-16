@@ -3,10 +3,31 @@
   "description": "Finding D-022: distance from every seat of Karve, Longship and Ashlands longship to the boat chest (interact range is 5 m)",
   "timeout": 60,
   "steps": [
-    { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" },
-    { "do": "hook", "name": "BoatStoolChests.reach.boats", "contains": "Karve:", "label": "seat distances" }
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.reach.boats",
+      "contains": "Karve:",
+      "label": "seat distances"
+    },
+    {
+      "do": "cleanArena"
+    }
   ],
   "asserts": [
-    { "check": "noErrors", "source": "BoatStoolChests" }
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "BoatStoolChests"
+    }
   ]
 }

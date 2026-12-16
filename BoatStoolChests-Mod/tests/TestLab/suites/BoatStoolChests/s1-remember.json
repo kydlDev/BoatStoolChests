@@ -3,30 +3,109 @@
   "description": "D-023: sit on a stool, stand up, open the boat chest: the stool chest opens once; the next open shows the boat chest again",
   "timeout": 120,
   "steps": [
-    { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" },
-    { "do": "hook", "name": "BoatStoolChests.s1.unforce", "expect": "unforced" },
-    { "do": "spawn", "prefab": "Karve", "dz": 6, "owner": "me", "as": "ship" },
-    { "do": "wait", "seconds": 3 },
-    { "do": "hook", "name": "BoatStoolChests.s1.fill", "args": { "ship": "ship" }, "expect": "filled" },
-    { "do": "hook", "name": "BoatStoolChests.seat.sit", "args": { "ship": "ship", "index": 0 }, "contains": "attached True", "label": "sit on the far stool" },
-    { "do": "wait", "seconds": 2 },
-    { "do": "hook", "name": "BoatStoolChests.seat.stand", "expect": "standing, attached False", "label": "stand up" },
-    { "do": "wait", "seconds": 2 },
-    { "do": "hook", "name": "BoatStoolChests.s1.openLocal", "args": { "ship": "ship" }, "expect": "opened", "label": "walk to the boat chest and open it" },
-    { "do": "wait", "seconds": 3 },
-    { "do": "hook", "name": "BoatStoolChests.s1.state", "args": { "ship": "ship" }, "regex": "^shown [1-3] \\| .*boat Stone 3",
-      "label": "the remembered stool chest is shown" },
-    { "do": "hook", "name": "BoatStoolChests.s1.close", "expect": "closed" },
-    { "do": "wait", "seconds": 2 },
-    { "do": "hook", "name": "BoatStoolChests.s1.openLocal", "args": { "ship": "ship" }, "expect": "opened" },
-    { "do": "wait", "seconds": 3 },
-    { "do": "hook", "name": "BoatStoolChests.s1.state", "args": { "ship": "ship" }, "contains": "shown 0 | view Stone 3",
-      "label": "used once: the next open is the boat chest" },
-    { "do": "hook", "name": "BoatStoolChests.s1.close", "expect": "closed" },
-    { "do": "hook", "name": "BoatStoolChests.s1.unforce", "expect": "unforced" },
-    { "do": "cleanArena" }
+    {
+      "do": "use",
+      "block": "boatFilled"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.seat.sit",
+      "args": {
+        "ship": "ship",
+        "index": 0
+      },
+      "contains": "attached True",
+      "label": "sit on the far stool"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.seat.stand",
+      "expect": "standing, attached False",
+      "label": "stand up"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.openLocal",
+      "args": {
+        "ship": "ship"
+      },
+      "expect": "opened",
+      "label": "walk to the boat chest and open it"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.state",
+      "args": {
+        "ship": "ship"
+      },
+      "regex": "^shown [1-3] \\| .*boat Stone 3",
+      "label": "the remembered stool chest is shown"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.close",
+      "expect": "closed"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.openLocal",
+      "args": {
+        "ship": "ship"
+      },
+      "expect": "opened"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.state",
+      "args": {
+        "ship": "ship"
+      },
+      "contains": "shown 0 | view Stone 3",
+      "label": "used once: the next open is the boat chest"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.close",
+      "expect": "closed"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.unforce",
+      "expect": "unforced"
+    },
+    {
+      "do": "cleanArena"
+    }
   ],
   "asserts": [
-    { "check": "noErrors", "source": "BoatStoolChests" }
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "BoatStoolChests"
+    }
   ]
 }

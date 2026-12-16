@@ -3,30 +3,112 @@
   "description": "D-022 without forced views: the player sits on a stool and opens the boat chest (a stool chest is shown), then sits at the mast (the overview is shown)",
   "timeout": 120,
   "steps": [
-    { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" },
-    { "do": "hook", "name": "BoatStoolChests.s1.unforce", "expect": "unforced" },
-    { "do": "spawn", "prefab": "Karve", "dz": 6, "owner": "me", "as": "ship" },
-    { "do": "wait", "seconds": 3 },
-    { "do": "hook", "name": "BoatStoolChests.s1.fill", "args": { "ship": "ship" }, "expect": "filled" },
-    { "do": "hook", "name": "BoatStoolChests.seat.sit", "args": { "ship": "ship", "index": 1 }, "contains": "attached True", "label": "sit on a stool" },
-    { "do": "wait", "seconds": 2 },
-    { "do": "hook", "name": "BoatStoolChests.s1.openLocal", "args": { "ship": "ship" }, "expect": "opened" },
-    { "do": "wait", "seconds": 3 },
-    { "do": "hook", "name": "BoatStoolChests.s1.state", "args": { "ship": "ship" }, "regex": "^shown [1-3] \\| .*boat Stone 3",
-      "label": "a stool chest is shown, the boat chest is kept aside" },
-    { "do": "hook", "name": "BoatStoolChests.s1.close", "expect": "closed" },
-    { "do": "wait", "seconds": 3 },
-    { "do": "hook", "name": "BoatStoolChests.seat.sit", "args": { "ship": "ship", "index": 3 }, "contains": "attached True", "label": "sit at the mast" },
-    { "do": "wait", "seconds": 2 },
-    { "do": "hook", "name": "BoatStoolChests.s1.openLocal", "args": { "ship": "ship" }, "expect": "opened" },
-    { "do": "wait", "seconds": 3 },
-    { "do": "hook", "name": "BoatStoolChests.s1.state", "args": { "ship": "ship" },
-      "contains": "shown -1 | view Stone 3 Wood 7 | boat - | stool0 -", "label": "the mast seat shows the overview" },
-    { "do": "hook", "name": "BoatStoolChests.s1.close", "expect": "closed" },
-    { "do": "hook", "name": "BoatStoolChests.s1.unforce", "expect": "unforced" },
-    { "do": "cleanArena" }
+    {
+      "do": "use",
+      "block": "boatFilled"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.seat.sit",
+      "args": {
+        "ship": "ship",
+        "index": 1
+      },
+      "contains": "attached True",
+      "label": "sit on a stool"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.openLocal",
+      "args": {
+        "ship": "ship"
+      },
+      "expect": "opened"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.state",
+      "args": {
+        "ship": "ship"
+      },
+      "regex": "^shown [1-3] \\| .*boat Stone 3",
+      "label": "a stool chest is shown, the boat chest is kept aside"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.close",
+      "expect": "closed"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.seat.sit",
+      "args": {
+        "ship": "ship",
+        "index": 3
+      },
+      "contains": "attached True",
+      "label": "sit at the mast"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.openLocal",
+      "args": {
+        "ship": "ship"
+      },
+      "expect": "opened"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.state",
+      "args": {
+        "ship": "ship"
+      },
+      "contains": "shown -1 | view Stone 3 Wood 7 | boat - | stool0 -",
+      "label": "the mast seat shows the overview"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.close",
+      "expect": "closed"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.unforce",
+      "expect": "unforced"
+    },
+    {
+      "do": "cleanArena"
+    }
   ],
   "asserts": [
-    { "check": "noErrors", "source": "BoatStoolChests" }
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "BoatStoolChests"
+    }
   ]
 }

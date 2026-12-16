@@ -1,0 +1,26 @@
+{
+  "steps": [
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.unforce",
+      "expect": "unforced"
+    },
+    {
+      "do": "spawn",
+      "prefab": "Karve",
+      "dz": 6,
+      "owner": "me",
+      "as": "ship"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    }
+  ]
+}

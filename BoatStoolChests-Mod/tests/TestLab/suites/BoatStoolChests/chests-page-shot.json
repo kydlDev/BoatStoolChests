@@ -3,38 +3,163 @@
   "description": "Visual approval (rule 52): the F6 Chests page while the player stands on a filled Karve, as host (admin buttons shown)",
   "timeout": 60,
   "steps": [
-    { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" },
-    { "do": "hook", "name": "BoatStoolChests.s1.unforce", "expect": "unforced" },
-    { "do": "spawn", "prefab": "Karve", "dz": 6, "owner": "me", "as": "ship" },
-    { "do": "wait", "seconds": 3 },
-    { "do": "hook", "name": "BoatStoolChests.s1.fill", "args": { "ship": "ship" }, "expect": "filled" },
-    { "do": "hook", "name": "BoatStoolChests.seat.sit", "args": { "ship": "ship", "index": 1 }, "contains": "attached True" },
-    { "do": "wait", "seconds": 2 },
-    { "do": "hook", "name": "kc.hubOpen", "args": { "mod": "com.kydldev.BoatStoolChests", "tab": "chests" }, "expect": true },
-    { "do": "wait", "seconds": 3 },
-    { "do": "check", "check": "screenText", "contains": "The boat you are on", "label": "shown: boatstoolchests_page_boat" },
-    { "do": "check", "check": "screenText", "contains": "Boat", "label": "shown: boatstoolchests_page_type" },
-    { "do": "check", "check": "screenText", "contains": "Karve", "label": "shown: =Karve" },
-    { "do": "check", "check": "screenText", "contains": "The boat chest shows", "label": "shown: boatstoolchests_page_shown" },
-    { "do": "check", "check": "screenText", "contains": "Boat chest", "label": "shown: boatstoolchests_page_boatchest" },
-    { "do": "check", "check": "screenText", "contains": "Stool 1", "label": "shown: =Stool 1" },
-    { "do": "check", "check": "screenText", "contains": "Stool 2", "label": "shown: =Stool 2" },
-    { "do": "check", "check": "screenText", "contains": "Stool 3", "label": "shown: =Stool 3" },
-    { "do": "check", "check": "screenText", "contains": "1 / 4 slots used, 3 items", "label": "shown: =1 / 4 slots used, 3 items" },
-    { "do": "check", "check": "screenText", "contains": "1 / 10 slots used, 7 items", "label": "shown: =1 / 10 slots used, 7 items" },
-    { "do": "check", "check": "screenText", "contains": "0 / 10 slots used, 0 items", "label": "shown: =0 / 10 slots used, 0 items" },
-    { "do": "check", "check": "screenText", "contains": "Admin", "label": "shown: boatstoolchests_page_admin" },
-    { "do": "check", "check": "screenText", "contains": "Nothing to restore: every chest of this boat holds what it held when it was last used.", "label": "shown: boatstoolchests_page_nothing" },
-    { "do": "check", "check": "screenText", "notContains": "Stand or sit on a Karve, Longship or Ashlands longship to see its chests.", "label": "not shown: boatstoolchests_page_noboat" },
-    { "do": "check", "check": "screenText", "notContains": "Stand or sit on a boat to check whether it lost items.", "label": "not shown: boatstoolchests_page_admin_noboat" },
-    { "do": "check", "check": "screenText", "notContains": "Restore lost items", "label": "not shown: boatstoolchests_page_restore" },
-    { "do": "pressKey", "key": "PageUp", "label": "GameProbe screenshot (PageUp) into _testruns" },
-    { "do": "wait", "seconds": 3 },
-    { "do": "hook", "name": "kc.hubClose" },
-    { "do": "hook", "name": "BoatStoolChests.seat.stand", "expect": "standing, attached False" },
-    { "do": "cleanArena" }
+    {
+      "do": "use",
+      "block": "boatFilled"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.seat.sit",
+      "args": {
+        "ship": "ship",
+        "index": 1
+      },
+      "contains": "attached True"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "kc.hubOpen",
+      "args": {
+        "mod": "com.kydldev.BoatStoolChests",
+        "tab": "chests"
+      },
+      "expect": true
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "contains": "The boat you are on",
+      "label": "shown: boatstoolchests_page_boat"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "contains": "Boat",
+      "label": "shown: boatstoolchests_page_type"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "contains": "Karve",
+      "label": "shown: =Karve"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "contains": "The boat chest shows",
+      "label": "shown: boatstoolchests_page_shown"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "contains": "Boat chest",
+      "label": "shown: boatstoolchests_page_boatchest"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "contains": "Stool 1",
+      "label": "shown: =Stool 1"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "contains": "Stool 2",
+      "label": "shown: =Stool 2"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "contains": "Stool 3",
+      "label": "shown: =Stool 3"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "contains": "1 / 4 slots used, 3 items",
+      "label": "shown: =1 / 4 slots used, 3 items"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "contains": "1 / 10 slots used, 7 items",
+      "label": "shown: =1 / 10 slots used, 7 items"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "contains": "0 / 10 slots used, 0 items",
+      "label": "shown: =0 / 10 slots used, 0 items"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "contains": "Admin",
+      "label": "shown: boatstoolchests_page_admin"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "contains": "Nothing to restore: every chest of this boat holds what it held when it was last used.",
+      "label": "shown: boatstoolchests_page_nothing"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "notContains": "Stand or sit on a Karve, Longship or Ashlands longship to see its chests.",
+      "label": "not shown: boatstoolchests_page_noboat"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "notContains": "Stand or sit on a boat to check whether it lost items.",
+      "label": "not shown: boatstoolchests_page_admin_noboat"
+    },
+    {
+      "do": "check",
+      "check": "screenText",
+      "notContains": "Restore lost items",
+      "label": "not shown: boatstoolchests_page_restore"
+    },
+    {
+      "do": "pressKey",
+      "key": "PageUp",
+      "label": "GameProbe screenshot (PageUp) into _testruns"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "kc.hubClose"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.seat.stand",
+      "expect": "standing, attached False"
+    },
+    {
+      "do": "cleanArena"
+    }
   ],
   "asserts": [
-    { "check": "noErrors", "source": "BoatStoolChests" }
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "BoatStoolChests"
+    }
   ]
 }
