@@ -1,13 +1,30 @@
 # BoatStoolChests
 
-Adds an inventory chest to every stool on the vanilla boats (Karve, Longship, Ashlands longship). In development.
+Gives every stool on the vanilla boats (Karve, Longship, Ashlands longship) its own storage chest, and adds a mast
+overview that shows every chest of the boat as one inventory. **In development, not released yet.**
 
 ## Features
-- (fill in)
+- **One chest per stool.** Look at a stool and press **Shift+E** (the alternate use key) to open that stool's chest.
+  Plain **E** still sits down as usual.
+- **Own lock per chest.** Only one player can have a given chest open at a time, but two players can use two different
+  stool chests of the same boat together.
+- **Mast overview.** Shows the boat chest and all stool chests of the boat as one unified inventory. It needs every
+  chest to be free, so it cannot open while someone has a single chest open.
+- **Size follows the boat.** A stool chest is 5x2 slots, or the size of the boat's own chest when that is bigger
+  (at most 8 columns).
+- **Works at any speed**, also while the boat sails at full speed.
+- **Nothing is lost.** The items are stored with the boat, so they survive zone unloading, logging out and server
+  restarts. A journal of every chest is kept in `BepInEx/cache/BoatStoolChests/journal.csv` (the mod never deletes it).
+- **Boat breaks:** all items of its chests drop into floating cargo crates.
+- **Tidy on close:** when you close a chest the contents are re-packed: partial stacks of the same item are merged and
+  the items move to the top left.
+- **Console players** (and players without the mod) see only the vanilla boat chest. When it is closed on the server
+  the whole set is re-packed: the boat chest is filled first and the rest goes into the stool chests in order, so
+  console players use the extra space without seeing it.
 
 ## How to use
 - Requires **KydlCore** (installed automatically by the mod manager).
-- Build pieces of this mod are in the hammer's **KY-Items** category.
+- Stand next to a stool, look at it and press **Shift+E**. Look at the mast for the overview.
 
 ## Configuration
 `BepInEx/config/com.kydldev.BoatStoolChests.cfg` (or the in-game config manager):
@@ -16,12 +33,13 @@ Adds an inventory chest to every stool on the vanilla boats (Karve, Longship, As
 |---------|---------|---------|--------------|
 | General | Enable Mod | true | Switches the whole mod on / off while playing |
 | DebugLog | Enable | false | Detailed lines in the BepInEx log for bug reports |
-| General | Enable <Category> (one per functionality) | true | Switches that one functionality on / off (only when the mod has several; delete this row otherwise) |
 
 Edits to the file are picked up while the game runs.
 
 ## Multiplayer
-Every player needs the mod (same minor version).
+Stool chests and the mast overview need the mod on the server **and** on the player's PC. Players without the mod can
+join a modded server and use the vanilla boat chest only. Whether a crate on the deck can give them the overview too is
+being tested.
 
 ## Bug reports
 Turn on `[DebugLog] Enable`, reproduce the problem, and attach `BepInEx/LogOutput.log`.
