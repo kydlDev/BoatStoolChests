@@ -17,6 +17,7 @@
     "feature-toggle",
     "example-command",
     "overflow-hidden-slots",
-    "overflow-relog"
+    "overflow-relog",
+    "stow-prototype"
   ]
 }
