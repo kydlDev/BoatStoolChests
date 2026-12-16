@@ -124,6 +124,21 @@ internal static class SeaTestHooks
         return boat != null ? "stopped" : "FAIL: no ship";
     }
 
+    /// Stops the hull dead, as a beach or a dock would: "braked". A coasting Karve needs minutes to rest on its own.
+    [TestHook("BoatStoolChests.sea.brake")]
+    private static string Brake(GameObject ship)
+    {
+        Rigidbody body = ship != null ? ship.GetComponent<Rigidbody>() : null;
+        if (body != null)
+        {
+            body.velocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+        }
+
+        ModLog.Verbose($"SeaTestHooks.Brake: returns {body != null}");
+        return body != null ? "braked" : "FAIL: no ship body";
+    }
+
     private static void FindSpots(Vector3 origin, float water)
     {
         for (float radius = 150f; radius <= 3000f && Spots.Count < MaxSpots; radius += 150f)
