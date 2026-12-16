@@ -266,7 +266,6 @@ internal sealed class StoolChestController : MonoBehaviour
         else
         {
             state.Missed = 0;
-            state.BoatId = ship.GetString(BoatIdentity.BoatIdHash, string.Empty);
             float dt = Mathf.Max(0.01f, Time.time - state.LastTime);
             Vector3 moved = position - state.LastPosition;
             moved.y = 0f;
@@ -289,6 +288,9 @@ internal sealed class StoolChestController : MonoBehaviour
                 }
             }
         }
+
+        state.BoatId = ship.GetString(BoatIdentity.BoatIdHash, string.Empty);
+        state.LastPosition = position;
     }
 
     /// A ship that a full scan does not find three times in a row is destroyed (ZDOs of unloaded ships are found too).
