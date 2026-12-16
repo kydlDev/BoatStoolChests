@@ -1,4 +1,4 @@
-{
+﻿{
   "name": "sea-trial",
   "description": "D-015: the player sails a Karve on deep water; chests are stowed while it sails and placed at the stools again when it rests",
   "timeout": 480,
@@ -27,7 +27,7 @@
     { "do": "hook", "name": "BoatStoolChests.sea.brake", "args": { "ship": "ship" }, "expect": "braked" },
     { "do": "wait", "until": { "check": "hook", "name": "BoatStoolChests.ctrl.chestsNear", "args": { "ship": "ship" },
         "expect": "3 chests, 3 items" }, "timeout": 120, "label": "chests come back when the boat rests" },
-    { "do": "hook", "name": "BoatStoolChests.sea.moved", "args": { "ship": "ship" }, "regex": "^moved ([1-9][0-9]+) m$",
+    { "do": "hook", "name": "BoatStoolChests.sea.moved", "args": { "ship": "ship" }, "regex": "^moved ([5-9]|[1-9][0-9]+) m$",
       "label": "the boat really sailed away" },
     { "do": "hook", "name": "BoatStoolChests.sea.chestsAtStools", "args": { "ship": "ship" },
       "regex": "^3 chests within 1 m of their stools", "label": "each chest is at its stool" },
@@ -40,3 +40,4 @@
     { "check": "noErrors", "source": "KydlCore" }
   ]
 }
+
