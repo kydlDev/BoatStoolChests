@@ -34,17 +34,15 @@ internal static class UiText
         { "boatstoolchests_page_stool", "Stool" },
         { "boatstoolchests_page_mast", "Mast overview" },
         { "boatstoolchests_page_admin", "Admin" },
-        { "boatstoolchests_page_admin_only", "Server admins see the restore and journal buttons here." },
-        { "boatstoolchests_page_restore", "Restore empty chests from the journal" },
+        { "boatstoolchests_page_admin_only", "Server admins can restore items a boat lost by a glitch here." },
+        { "boatstoolchests_page_restore", "Restore lost items" },
         {
-            "boatstoolchests_page_restore_note",
-            "Fills only the chests of this boat that are empty now, with what the " +
-            "server's journal saved last. Chests with items are never changed."
+            "boatstoolchests_page_restore_note", "Gives back only items this boat lost without anyone using a chest " +
+                                                 "(a glitch). Items a player took out never come back."
         },
-        { "boatstoolchests_page_snapshot", "Write the journal now" },
         {
-            "boatstoolchests_page_snapshot_note", "The server writes every boat's chests to " +
-                                                  "BepInEx/cache/BoatStoolChests/journal.csv (also every minute)."
+            "boatstoolchests_page_nothing", "Nothing to restore: every chest of this boat holds what it held when " +
+                                            "it was last used."
         },
         { "boatstoolchests_page_last", "Server answer" }
     };

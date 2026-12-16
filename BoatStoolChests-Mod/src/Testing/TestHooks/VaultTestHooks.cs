@@ -22,7 +22,7 @@ internal static class VaultTestHooks
     private static string Snapshot(GameObject ship)
     {
         ZDO zdo = ship != null ? ship.GetComponent<ZNetView>()?.GetZDO() : null;
-        bool saved = zdo != null && BoatVault.Snapshot(new List<ZDO> { zdo });
+        bool saved = zdo != null && BoatVault.Snapshot(new List<ZDO> { zdo }) == 1;
         _boatId = zdo != null ? zdo.GetString(BoatIdentity.BoatIdHash, string.Empty) : string.Empty;
         string result = saved ? "snapshot ok" : "FAIL: no ship or not saved";
         ModLog.Verbose($"VaultTestHooks.Snapshot: boat {_boatId}, returns {result}");
@@ -83,6 +83,19 @@ internal static class VaultTestHooks
     {
         string result = BoatAdmin.LastResult;
         ModLog.Verbose($"VaultTestHooks.Last: returns {result}");
+        return result;
+    }
+
+    /// Asks the server (the page's KyRpc check) and returns the last known answer: "restorable 1".
+    [TestHook("BoatStoolChests.admin.check")]
+    private static string Check(GameObject ship)
+    {
+        ZDO zdo = ship != null ? ship.GetComponent<ZNetView>()?.GetZDO() : null;
+        var package = new ZPackage();
+        package.Write(zdo != null ? zdo.m_uid : ZDOID.None);
+        KyRpc.ToServer(BoatAdmin.CheckRpc, package);
+        string result = $"restorable {BoatAdmin.Restorable}";
+        ModLog.Verbose($"VaultTestHooks.Check: returns {result}");
         return result;
     }
 }

@@ -78,9 +78,17 @@ internal static class VanillaChestViews
         ShipLayout layout = ship != null ? LayoutOf(ship) : null;
         if (layout != null && ship.GetInt(ZDOVars.s_inUse) != 1)
         {
+            BoatLedger.Track(ship);
             int view = ViewFor(sender, ship, layout);
             int shown = ship.GetInt(BoatSlots.ShownHash);
-            if (view != shown && Swap(ship, layout, shown, view))
+            if (Blocked(ship, view))
+            {
+                ZRoutedRpc.instance.InvokeRoutedRPC(sender, ship.m_uid, "RPC_OpenResponse", false);
+                ModLog.Warn($"VanillaChestViews.TryOpen: ship {ship.m_uid} has a hidden chest that lost items, " +
+                            "that view stays closed until an admin restores it (F6)");
+                granted = true;
+            }
+            else if (view != shown && Swap(ship, layout, shown, view))
             {
                 ship.SetOwner(sender);
                 ZDOMan.instance.ForceSendZDO(sender, ship.m_uid);
@@ -106,6 +114,17 @@ internal static class VanillaChestViews
         }
 
         ModLog.Verbose($"VanillaChestViews.GrantLater: sender {sender}, ship {ship}, granted {free}");
+    }
+
+    /// True when the wanted view would show a hidden chest that lost items (the mast overview shows them all): opening
+    /// it would make the loss legitimate (D-025). The shown view is recorded first.
+    private static bool Blocked(ZDO ship, int view)
+    {
+        BoatLedger.ConfirmShown(ship);
+        List<(int Slot, List<ItemDrop.ItemData> Saved)> glitched = BoatLedger.Glitched(ship);
+        bool blocked = glitched.Count > 0 && (view == BoatSlots.ShowsMast || glitched.Any(g => g.Slot == view));
+        ModLog.Verbose($"VanillaChestViews.Blocked: view {view}, {glitched.Count} glitched, returns {blocked}");
+        return blocked;
     }
 
     /// The view the sender should see: forced by a test, else the seat now, else the seat left less than a minute ago.

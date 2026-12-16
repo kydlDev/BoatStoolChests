@@ -99,33 +99,26 @@ internal static class BoatVault
             $"BoatVault.Collect: prefab {_prefab}, sector {_sector}, {Found.Count} ships");
     }
 
-    /// Writes the slots of the ships into the journal; true when the file was written.
-    internal static bool Snapshot(IReadOnlyList<ZDO> ships)
+    /// Watches the ships (BoatLedger) and records the ones the journal does not know yet. Rows of known boats are not
+    /// overwritten: they hold the last legitimate content (D-025), a periodic overwrite would record a glitch as legit.
+    internal static int Snapshot(IReadOnlyList<ZDO> ships)
     {
-        var journal = JournalFile.Load().ToDictionary(c => c.Key);
-        int rows = 0;
+        int watched = 0;
         foreach (ZDO ship in ships)
         {
-            ShipLayout layout = VanillaChestViews.LayoutOf(ship);
-            string boatId = layout != null ? BoatIdentity.EnsureBoatId(ship) : string.Empty;
-            if (boatId.Length > 0)
+            if (VanillaChestViews.LayoutOf(ship) != null)
             {
-                List<List<ItemDrop.ItemData>> slots = BoatSlots.ReadAll(ship, layout.Sizes);
-                for (int s = 0; s < slots.Count; s++)
-                {
-                    string key = ChestKey.Format(boatId, s);
-                    journal[key] = ToJournal(key, slots[s], layout.Sizes[s]);
-                    rows++;
-                }
+                watched++;
+                BoatLedger.Track(ship);
+                BoatLedger.EnsureKnown(ship);
             }
         }
 
-        bool saved = JournalFile.Save(journal.Values.ToList());
-        ModLog.Verbose($"BoatVault.Snapshot: {ships.Count} ships, {rows} chests written, returns {saved}");
-        return saved;
+        ModLog.Verbose($"BoatVault.Snapshot: {ships.Count} ships, returns {watched} watched");
+        return watched;
     }
 
-    private static JournalChest ToJournal(string key, List<ItemDrop.ItemData> items, SlotSize size)
+    internal static JournalChest ToJournal(string key, List<ItemDrop.ItemData> items, SlotSize size)
     {
         byte[] bytes = BoatSlots.Layout(items, new[] { size })[0];
         var cells = BoatSlots.Read(bytes).Select(i => new JournalItem(i.m_gridPos.x, i.m_gridPos.y,

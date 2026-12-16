@@ -1,38 +1,63 @@
-// BoatAdmin.cs - the admin actions of the F6 page, sent to the server with KydlCore KyRpc (D-024).
+// BoatAdmin.cs - the admin actions of the F6 page, sent to the server with KydlCore KyRpc (D-024, D-025).
 
 using System.Collections.Generic;
 using System.Linq;
-using BoatStoolChests.Features.StoolChests.Domain;
 using KydlCore.Common;
 
 namespace BoatStoolChests.Integrations.Valheim;
 
 /// <summary>
-///     D-024: the mod has no console commands; what an admin may do is a button on the F6 page. A button sends a
-///     KydlCore KyRpc message to the server, the server checks that the sender is an admin (or the host) and answers
-///     with a text the page shows. Actions: restore the empty chests of the boat the admin is on from the journal, and
-///     write the journal now.
+///     D-024 / D-025: the mod has no console commands; what an admin may do is a control on the F6 page. A control
+///     sends a KydlCore KyRpc message to the server, the server checks that the sender is an admin (or the host) and
+///     answers. Restore gives back only items a hidden chest lost (BoatLedger.Glitched; the shown chest may be changed
+///     by windows and crafting mods), so items a player took into the inventory can never be duplicated; the page shows
+///     the button only while the server reports such chests.
 /// </summary>
 internal static class BoatAdmin
 {
     internal const string RestoreRpc = "BoatStoolChests_Restore";
-    internal const string SnapshotRpc = "BoatStoolChests_Snapshot";
+    internal const string CheckRpc = "BoatStoolChests_Check";
     internal const string ResultRpc = "BoatStoolChests_AdminResult";
+    internal const string CheckResultRpc = "BoatStoolChests_CheckResult";
 
     /// The last answer of the server, shown on the F6 page.
     internal static string LastResult { get; private set; } = string.Empty;
 
-    /// Registers the three messages with KydlCore (feature Start); true when all are known.
+    /// Chests of the boat the admin is on that can be restored (-1 = not asked yet / not an admin).
+    internal static int Restorable { get; private set; } = -1;
+
+    /// Registers the messages with KydlCore (feature Start); true when all are known.
     internal static bool Register()
     {
-        bool ok = KyRpc.Register(RestoreRpc, OnRestore) & KyRpc.Register(SnapshotRpc, OnSnapshot) &
-                  KyRpc.Register(ResultRpc, OnResult);
+        bool ok = KyRpc.Register(RestoreRpc, OnRestore) & KyRpc.Register(CheckRpc, OnCheck) &
+                  KyRpc.Register(ResultRpc, OnResult) & KyRpc.Register(CheckResultRpc, OnCheckResult);
         ModLog.Verbose($"BoatAdmin.Register: returns {ok}");
         return ok;
     }
 
     /// Client: asks the server to restore the boat the local player is on.
     internal static bool SendRestore()
+    {
+        bool sent = SendForLocalShip(RestoreRpc);
+        LastResult = sent ? "Restore asked, waiting for the server" : "Stand on a boat first";
+        ModLog.Verbose($"BoatAdmin.SendRestore: returns {sent}");
+        return sent;
+    }
+
+    /// Client: asks the server how many chests of the local player's boat can be restored (the page, every 2 s).
+    internal static bool SendCheck()
+    {
+        bool sent = SendForLocalShip(CheckRpc);
+        if (!sent)
+        {
+            Restorable = -1;
+        }
+
+        ModLog.Every("BoatAdmin.SendCheck", 5f, $"BoatAdmin.SendCheck: returns {sent}, restorable {Restorable}");
+        return sent;
+    }
+
+    private static bool SendForLocalShip(string rpc)
     {
         var ship = Ship.GetLocalShip();
         ZDO zdo = ship != null ? ship.GetComponent<ZNetView>()?.GetZDO() : null;
@@ -41,20 +66,10 @@ internal static class BoatAdmin
         {
             var package = new ZPackage();
             package.Write(zdo.m_uid);
-            sent = KyRpc.ToServer(RestoreRpc, package);
+            sent = KyRpc.ToServer(rpc, package);
         }
 
-        LastResult = sent ? "Restore asked, waiting for the server" : "Stand on a boat first";
-        ModLog.Verbose($"BoatAdmin.SendRestore: ship {(zdo != null ? zdo.m_uid.ToString() : "none")}, returns {sent}");
-        return sent;
-    }
-
-    /// Client: asks the server to write the journal now.
-    internal static bool SendSnapshot()
-    {
-        bool sent = KyRpc.ToServer(SnapshotRpc, new ZPackage());
-        LastResult = sent ? "Journal asked, waiting for the server" : "No server";
-        ModLog.Verbose($"BoatAdmin.SendSnapshot: returns {sent}");
+        ModLog.Every($"BoatAdmin.SendForLocalShip.{rpc}", 5f, $"BoatAdmin.SendForLocalShip: {rpc}, returns {sent}");
         return sent;
     }
 
@@ -72,7 +87,7 @@ internal static class BoatAdmin
             admin = peer != null && peer.m_socket != null && ZNet.instance.IsAdmin(peer.m_socket.GetHostName());
         }
 
-        ModLog.Verbose($"BoatAdmin.IsAdmin: sender {sender}, returns {admin}");
+        ModLog.Every($"BoatAdmin.IsAdmin.{sender}", 5f, $"BoatAdmin.IsAdmin: sender {sender}, returns {admin}");
         return admin;
     }
 
@@ -85,21 +100,29 @@ internal static class BoatAdmin
             result = ship != null ? Restore(ship) : "That boat is not known to the server";
         }
 
-        Answer(sender, result);
+        var answer = new ZPackage();
+        answer.Write(result);
+        KyRpc.ToPeer(sender, ResultRpc, answer);
         ModLog.Verbose($"BoatAdmin.OnRestore: sender {sender}, {result}");
     }
 
-    private static void OnSnapshot(long sender, ZPackage package)
+    private static void OnCheck(long sender, ZPackage package)
     {
-        string result = "Only admins may write the journal";
+        int count = -1;
         if (KyRpc.IsServer && IsAdmin(sender))
         {
-            BoatVault.SnapshotSoon();
-            result = "The journal is written within a few seconds";
+            ZDO ship = ZDOMan.instance.GetZDO(package.ReadZDOID());
+            if (ship != null && VanillaChestViews.LayoutOf(ship) != null)
+            {
+                BoatLedger.Track(ship);
+                count = BoatLedger.Glitched(ship).Count;
+            }
         }
 
-        Answer(sender, result);
-        ModLog.Verbose($"BoatAdmin.OnSnapshot: sender {sender}, {result}");
+        var answer = new ZPackage();
+        answer.Write(count);
+        KyRpc.ToPeer(sender, CheckResultRpc, answer);
+        ModLog.Every($"BoatAdmin.OnCheck.{sender}", 5f, $"BoatAdmin.OnCheck: sender {sender}, restorable {count}");
     }
 
     private static void OnResult(long sender, ZPackage package)
@@ -113,21 +136,18 @@ internal static class BoatAdmin
         ModLog.Verbose($"BoatAdmin.OnResult: from {sender}, {LastResult}");
     }
 
-    private static void Answer(long sender, string text)
+    private static void OnCheckResult(long sender, ZPackage package)
     {
-        var package = new ZPackage();
-        package.Write(text);
-        bool sent = KyRpc.ToPeer(sender, ResultRpc, package);
-        ModLog.Verbose($"BoatAdmin.Answer: to {sender}, sent {sent}, {text}");
+        Restorable = package.ReadInt();
+        ModLog.Every("BoatAdmin.OnCheckResult", 5f, $"BoatAdmin.OnCheckResult: restorable {Restorable}");
     }
 
-    /// Server: fills the boat's empty chests from the journal (RestoreRule); the answer for the admin.
+    /// Server: gives the glitched chests their journal content back (D-025); the answer for the admin.
     internal static string Restore(ZDO ship)
     {
         string result;
         ShipLayout layout = VanillaChestViews.LayoutOf(ship);
-        string boatId = ship.GetString(BoatIdentity.BoatIdHash, string.Empty);
-        if (layout == null || !ChestKey.IsValidBoatId(boatId))
+        if (layout == null)
         {
             result = "This boat has no stool chests";
         }
@@ -137,35 +157,24 @@ internal static class BoatAdmin
         }
         else
         {
-            var journal = JournalFile.Load().ToDictionary(c => c.Key);
-            List<List<ItemDrop.ItemData>> slots = BoatSlots.ReadAll(ship, layout.Sizes);
-            var saved = new List<List<ItemDrop.ItemData>>();
-            for (int s = 0; s < slots.Count; s++)
+            BoatLedger.ConfirmShown(ship);
+            List<(int Slot, List<ItemDrop.ItemData> Saved)> glitched = BoatLedger.Glitched(ship);
+            if (glitched.Count > 0)
             {
-                saved.Add(journal.TryGetValue(ChestKey.Format(boatId, s), out JournalChest row)
-                    ? BoatSlots.Read(row.Items)
-                    : new List<ItemDrop.ItemData>());
-            }
+                List<List<ItemDrop.ItemData>> slots = BoatSlots.ReadAll(ship, layout.Sizes);
+                int before = slots.Sum(BoatSlots.Total);
+                foreach ((int slot, List<ItemDrop.ItemData> saved) in glitched)
+                {
+                    slots[slot] = saved;
+                }
 
-            bool[] fill = RestoreRule.Slots(slots.Select(BoatSlots.Total).ToArray(),
-                saved.Select(BoatSlots.Total).ToArray());
-            for (int s = 0; s < slots.Count; s++)
-            {
-                slots[s] = fill[s] ? saved[s] : slots[s];
-            }
-
-            int count = fill.Count(f => f);
-
-            int restoredItems = Enumerable.Range(0, fill.Length).Where(s => fill[s])
-                .Sum(s => BoatSlots.Total(saved[s]));
-            if (count > 0)
-            {
                 BoatSlots.WriteAll(ship, layout.Sizes, slots);
+                result = $"Restored {glitched.Count} chests ({slots.Sum(BoatSlots.Total) - before} items came back)";
             }
-
-            result = count > 0
-                ? $"Restored {count} empty chests ({restoredItems} items)"
-                : "Nothing to restore: every chest with journal items still holds items";
+            else
+            {
+                result = "Nothing to restore: every chest matches its last legitimate content";
+            }
         }
 
         ModLog.Verbose($"BoatAdmin.Restore: ship {ship.m_uid}, returns {result}");

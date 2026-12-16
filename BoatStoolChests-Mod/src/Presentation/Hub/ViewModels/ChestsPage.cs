@@ -47,10 +47,17 @@ internal static class ChestsPage
         KySection admin = page.Section(Loc.T("boatstoolchests_page_admin"));
         if (ZNet.instance != null && ZNet.instance.LocalPlayerIsAdminOrHost())
         {
-            admin.Button(Loc.T("boatstoolchests_page_restore"), () => BoatAdmin.SendRestore());
-            admin.Note(Loc.T("boatstoolchests_page_restore_note"));
-            admin.Button(Loc.T("boatstoolchests_page_snapshot"), () => BoatAdmin.SendSnapshot());
-            admin.Note(Loc.T("boatstoolchests_page_snapshot_note"));
+            BoatAdmin.SendCheck();
+            if (BoatAdmin.Restorable > 0)
+            {
+                admin.Button(Loc.T("boatstoolchests_page_restore"), () => BoatAdmin.SendRestore());
+                admin.Note(Loc.T("boatstoolchests_page_restore_note"));
+            }
+            else
+            {
+                admin.Note(Loc.T("boatstoolchests_page_nothing"));
+            }
+
             if (BoatAdmin.LastResult.Length > 0)
             {
                 admin.Value(Loc.T("boatstoolchests_page_last"), BoatAdmin.LastResult);
@@ -61,7 +68,7 @@ internal static class ChestsPage
             admin.Note(Loc.T("boatstoolchests_page_admin_only"));
         }
 
-        page.State = string.Join("|", state) + "|" + BoatAdmin.LastResult;
+        page.State = string.Join("|", state) + "|" + BoatAdmin.LastResult + "|" + BoatAdmin.Restorable;
         ModLog.Verbose($"ChestsPage.Build: ship {(zdo != null ? zdo.m_uid.ToString() : "none")}, returns page");
         return page;
     }

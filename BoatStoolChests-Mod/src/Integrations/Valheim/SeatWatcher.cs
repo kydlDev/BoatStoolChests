@@ -24,6 +24,7 @@ internal sealed class SeatWatcher : MonoBehaviour
         {
             _next = Time.time + Interval;
             _seated = 0;
+            BoatLedger.Poll();
             foreach (ZNetPeer peer in ZNet.instance.GetPeers())
             {
                 Look(peer.m_uid, ZDOMan.instance.GetZDO(peer.m_characterID));

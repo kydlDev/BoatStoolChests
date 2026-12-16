@@ -1,6 +1,6 @@
 {
   "name": "admin-restore",
-  "description": "D-024: the F6 Chests page is there; the restore button's KyRpc message fills an emptied stool chest from the journal once, a second restore changes nothing",
+  "description": "D-025: items that vanish without a chest window (a glitch) are restorable; the restore KyRpc gives them back once, a second restore changes nothing",
   "timeout": 120,
   "steps": [
     { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" },
@@ -13,8 +13,9 @@
     { "do": "hook", "name": "BoatStoolChests.vault.snapshot", "args": { "ship": "ship" }, "expect": "snapshot ok" },
     { "do": "hook", "name": "BoatStoolChests.vault.emptySlot", "args": { "ship": "ship", "slot": 1 }, "expect": "emptied slot 1" },
     { "do": "hook", "name": "BoatStoolChests.s1.state", "args": { "ship": "ship" }, "contains": "stool0 -", "label": "stool 0 lost its items" },
+    { "do": "wait", "until": { "check": "hook", "name": "BoatStoolChests.admin.check", "args": { "ship": "ship" }, "expect": "restorable 1" }, "timeout": 10, "label": "the server reports the glitched chest" },
     { "do": "hook", "name": "BoatStoolChests.admin.restore", "args": { "ship": "ship" }, "expect": "sent True" },
-    { "do": "wait", "until": { "check": "hook", "name": "BoatStoolChests.admin.last", "contains": "Restored 1 empty chests (7 items)" },
+    { "do": "wait", "until": { "check": "hook", "name": "BoatStoolChests.admin.last", "contains": "Restored 1 chests (7 items came back)" },
       "timeout": 10, "label": "the server answers the button" },
     { "do": "hook", "name": "BoatStoolChests.s1.state", "args": { "ship": "ship" }, "contains": "view Stone 3 | boat - | stool0 Wood 7",
       "label": "stool 0 is back, the boat chest untouched" },
