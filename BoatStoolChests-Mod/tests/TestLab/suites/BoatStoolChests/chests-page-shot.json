@@ -13,7 +13,8 @@
     { "do": "hook", "name": "kc.hubOpen", "args": { "mod": "com.kydldev.BoatStoolChests", "tab": "chests" }, "expect": true },
     { "do": "wait", "seconds": 3 },
     { "do": "check", "check": "uiVisible", "text": "Restore empty chests from the journal", "label": "admin button drawn" },
-    { "do": "screenshot", "name": "chests-page", "clean": true },
+    { "do": "pressKey", "key": "PageUp", "label": "GameProbe screenshot (PageUp) into _testruns" },
+    { "do": "wait", "seconds": 3 },
     { "do": "hook", "name": "kc.hubClose" },
     { "do": "hook", "name": "BoatStoolChests.seat.stand", "expect": "standing, attached False" },
     { "do": "cleanArena" }
