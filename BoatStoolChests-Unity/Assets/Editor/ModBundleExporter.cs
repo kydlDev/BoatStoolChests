@@ -29,7 +29,8 @@ namespace BoatStoolChests.EditorTools
         // Output folder for built bundles, relative to the Unity project root.
         private const string BundleOutputFolderName = "AssetBundles";
 
-        // Destination, relative to the Unity project root (sibling mod project). KydlDev spec layout: the mod has only assets\ (no build folder any more)
+        // Destination, relative to the Unity project root (sibling mod project). KydlDev spec layout: the mod has only
+        // assets\ (no build folder any more)
         private const string ModAssetsRelativePath = "../BoatStoolChests-Mod/assets";
 
         // Gale test profile, the mod's own plugin folder (same place the mod build deploys the DLL to:

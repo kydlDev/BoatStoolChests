@@ -1,7 +1,7 @@
 // ExampleRules.cs - pure rules of the example value: range check and clamping.
 
-using KydlCore.Core;
 using BoatStoolChests.Core;
+using KydlCore.Core;
 
 namespace BoatStoolChests.Features.Example.Domain;
 

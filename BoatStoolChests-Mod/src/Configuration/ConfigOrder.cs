@@ -1,8 +1,8 @@
 // ConfigOrder.cs - the Order tag the F1 Configuration Manager reads to sort settings inside a category.
 
 using BepInEx.Configuration;
-using KydlCore.Common;
 using BoatStoolChests.Core;
+using KydlCore.Common;
 
 namespace BoatStoolChests.Configuration;
 

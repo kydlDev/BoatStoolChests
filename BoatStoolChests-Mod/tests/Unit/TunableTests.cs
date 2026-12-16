@@ -2,8 +2,8 @@
 
 using System;
 using System.Reflection;
-using FsCheck;
 using BoatStoolChests.Tests.Common;
+using FsCheck;
 
 namespace BoatStoolChests.Tests.Unit;
 

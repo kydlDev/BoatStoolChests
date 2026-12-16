@@ -1,5 +1,6 @@
 // ReturnRulesTests.cs - checks return values: no literal true / false, no generated names, no bare log blocks.
 
+using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -19,9 +20,11 @@ public class ReturnRulesTests
 {
     private static readonly Regex LiteralReturn = new(@"\breturn\s+(true|false)\s*;");
     private static readonly Regex GeneratedName = new(@"\breturnedAt\d*\b");
+
     private static readonly Regex MethodStart = new(@"^\s*(?:\[[^\]]*\]\s*)*(?:(?:public|private|internal|protected|"
                                                     + @"static|override|virtual|async|sealed|new|extern|unsafe)\s+)+"
                                                     + @"[\w<>\[\],.? ]+?\s+(\w+)\s*(?:<[^>]*>)?\s*\(");
+
     private static readonly Regex LogGuard = new(@"^\s*if \((RuleLog\.IsOn\(\)|ModLog\.DebugOn|RuleLog\.On)\)\s*$");
 
     private static IEnumerable<string> SourceFiles()
@@ -30,7 +33,9 @@ public class ReturnRulesTests
             .Where(f => !Regex.IsMatch(f.Replace('\\', '/'), "/(bin|obj)/"));
     }
 
-    /// <summary>The lines (1-based) of <paramref name="code" /> that return a literal outside a Harmony Prefix.</summary>
+    /// <summary>
+    ///     The lines (1-based) of <paramref name="code" /> that return a literal outside a Harmony Prefix.
+    /// </summary>
     internal static List<int> LiteralReturnLines(string code)
     {
         var found = new List<int>();
@@ -62,8 +67,8 @@ public class ReturnRulesTests
     }
 
     /// <summary>
-    ///     The lines (1-based) of bare { } blocks that hold only a log guard and a return (the line before the '{'
-    ///     ends a statement or a block, so the braces are not the body of an if / for / while / using / lock / try).
+    ///     The lines (1-based) of bare { } blocks that hold only a log guard and a return (the line before the '{' ends
+    ///     a statement or a block, so the braces are not the body of an if / for / while / using / lock / try).
     /// </summary>
     internal static List<int> BareLogBlockLines(string code)
     {
@@ -79,7 +84,7 @@ public class ReturnRulesTests
             int close = BlockEnd(lines, i);
             string[] body = lines.Skip(i + 1).Take(close - i - 1).Where(l => l.Trim().Length > 0).ToArray();
             bool logThenReturn = body.Length >= 2 && LogGuard.IsMatch(body[0]) &&
-                                 body[body.Length - 1].Trim().StartsWith("return", System.StringComparison.Ordinal);
+                                 body[body.Length - 1].Trim().StartsWith("return", StringComparison.Ordinal);
             if (logThenReturn)
             {
                 found.Add(i + 1);
@@ -134,12 +139,15 @@ public class ReturnRulesTests
         Assert.That(LiteralReturnLines(code), Has.Count.EqualTo(expected));
     }
 
-    [TestCase("int A()\n{\n    int x = 1;\n    {\n        if (RuleLog.IsOn())\n        {\n            Log(x);\n        }\n\n"
-              + "        return x;\n    }\n}", 1)]
-    [TestCase("int A()\n{\n    if (ok)\n    {\n        if (RuleLog.IsOn())\n        {\n            Log(1);\n        }\n\n"
-              + "        return 1;\n    }\n}", 0)]
-    [TestCase("int A()\n{\n    if (ok)\n    {\n        if (RuleLog.IsOn())\n        {\n            Log(1);\n        }\n\n"
-              + "        return 1;\n    }\n\n    {\n        DoSomething();\n        return 2;\n    }\n}", 0)]
+    [TestCase(
+        "int A()\n{\n    int x = 1;\n    {\n        if (RuleLog.IsOn())\n        {\n            Log(x);\n        }\n\n"
+        + "        return x;\n    }\n}", 1)]
+    [TestCase(
+        "int A()\n{\n    if (ok)\n    {\n        if (RuleLog.IsOn())\n        {\n            Log(1);\n        }\n\n"
+        + "        return 1;\n    }\n}", 0)]
+    [TestCase(
+        "int A()\n{\n    if (ok)\n    {\n        if (RuleLog.IsOn())\n        {\n            Log(1);\n        }\n\n"
+        + "        return 1;\n    }\n\n    {\n        DoSomething();\n        return 2;\n    }\n}", 0)]
     public void BareLogBlockDetector_FindsWhatItShould(string code, int expected)
     {
         Assert.That(BareLogBlockLines(code), Has.Count.EqualTo(expected));

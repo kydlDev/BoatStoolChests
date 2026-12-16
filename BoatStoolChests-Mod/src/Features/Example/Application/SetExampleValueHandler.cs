@@ -1,10 +1,10 @@
 // SetExampleValueHandler.cs - handles SetExampleValueCommand: ExampleRules decide, the executor applies.
 
 using System;
-using KydlCore.Core;
 using BoatStoolChests.Core;
 using BoatStoolChests.Features.Example.Domain;
 using BoatStoolChests.Features.Example.Execution;
+using KydlCore.Core;
 
 namespace BoatStoolChests.Features.Example.Application;
 

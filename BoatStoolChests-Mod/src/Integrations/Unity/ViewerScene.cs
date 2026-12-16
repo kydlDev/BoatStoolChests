@@ -1,10 +1,10 @@
 // ViewerScene.cs - the game side of a ModelViewportView: a ModelViewerRig on a layer no game object uses.
 
 using System;
-using KydlCore.Common;
-using KydlCore.Ui;
 using BoatStoolChests.Core;
 using BoatStoolChests.Ui;
+using KydlCore.Common;
+using KydlCore.Ui;
 using UnityEngine;
 
 namespace BoatStoolChests.Integrations.Unity;

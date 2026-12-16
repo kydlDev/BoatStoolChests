@@ -11,10 +11,10 @@ using BoatStoolChests.Tests.Common;
 namespace BoatStoolChests.Tests.Integration;
 
 /// <summary>
-///     Guards for the TestLab suite (lessons LESSONS_LEARNED 1.5): they catch suite rot at `dotnet
-///     test` time instead of after a 20-minute lab run. Every test JSON is listed in suite.json, every test checks
-///     noErrors for this mod, requireMods names this mod AND KydlCore with exact versions, configOverrides fix every
-///     player setting, every hook a JSON calls exists in the sources.
+///     Guards for the TestLab suite (lessons LESSONS_LEARNED 1.5): they catch suite rot at `dotnet test` time instead
+///     of after a 20-minute lab run. Every test JSON is listed in suite.json, every test checks noErrors for this mod,
+///     requireMods names this mod AND KydlCore with exact versions, configOverrides fix every player setting, every
+///     hook a JSON calls exists in the sources.
 /// </summary>
 [TestFixture]
 public class SuiteRulesTests
@@ -68,7 +68,8 @@ public class SuiteRulesTests
         Assert.That(core, Is.Not.Null, "requireMods: com.kydldev.KydlCore (hard dependency)");
         string plugin = File.ReadAllText(Path.Combine(TestPaths.Src, "Bootstrap", "Plugin.cs"));
         Match dep = Regex.Match(plugin,
-            @"\[BepInDependency\(\s*KydlCore\.Bootstrap\.Plugin\.ModGuid\s*,\s*""(?<v>[^""]" +
+            @"\[BepInDependency\(\s*(KydlCore\.Bootstrap\.Plugin\.ModGuid|""com\.kydldev\.KydlCore"")" +
+            @"\s*,\s*""(?<v>[^""]" +
             @"+)""");
         Assert.That(core["minVersion"], Is.EqualTo(dep.Groups["v"].Value), "KydlCore minVersion = the plugin's " +
                                                                            "[BepInDependency] version");

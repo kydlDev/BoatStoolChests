@@ -10,10 +10,10 @@ using BoatStoolChests.Tests.Common;
 namespace BoatStoolChests.Tests.Integration;
 
 /// <summary>
-///     The KydlDev spec / Architecture V2 rules, checked on the sources: pure layers
-///     reference no game or engine, Harmony patches live only in src/Integrations/Harmony, KydlCore stays a hard
-///     dependency, exact network versions, the architecture marker the lab wrapper looks for. Keep these green; a
-///     deliberate deviation is written in docs/Architecture.md AND here.
+///     The KydlDev spec / Architecture V2 rules, checked on the sources: pure layers reference no game or engine,
+///     Harmony patches live only in src/Integrations/Harmony, KydlCore stays a hard dependency, exact network versions,
+///     the architecture marker the lab wrapper looks for. Keep these green; a deliberate deviation is written in
+///     docs/Architecture.md AND here.
 /// </summary>
 [TestFixture]
 public class ArchitectureRulesTests
@@ -112,9 +112,12 @@ public class ArchitectureRulesTests
         string proj = File.ReadAllText(Directory.GetFiles(TestPaths.ModDir, "*.csproj").Single());
         Assert.That(proj, Does.Not.Contain("KydlUseCore"),
             "the shared code lives in KydlCore.dll; the old build switch is gone");
-        Assert.That(plugin, Does.Contain("[BepInDependency(KydlCore.Bootstrap.Plugin.ModGuid"));
-        // KydlCore 1.2.0: network check through KyNetwork (ServerSync in KydlCore), exact
-        // versions the Rider cleanup wraps a long call over lines: compare the call with its whitespace collapsed
+        Assert.That(
+            Regex.IsMatch(plugin,
+                @"\[BepInDependency\(\s*(KydlCore\.Bootstrap\.Plugin\.ModGuid|""com\.kydldev\.KydlCore"")"),
+            Is.True, "[BepInDependency(\"com.kydldev.KydlCore\", version)] missing");
+        // KydlCore 1.2.0: network check through KyNetwork (ServerSync in KydlCore), exact versions the Rider cleanup
+        // wraps a long call over lines: compare the call with its whitespace collapsed
         string sync =
             Regex.Replace(
                 Regex.Replace(File.ReadAllText(Path.Combine(Src, "Configuration", "ModSync.cs")), @"\s+", " "), @"\( ",

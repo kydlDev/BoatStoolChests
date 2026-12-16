@@ -8,10 +8,10 @@ namespace BoatStoolChests.Ui;
 
 /// <summary>
 ///     WHAT a tab of the mod shows in the KY hub (UI Toolkit, shared KydlCore.Ui look). Compiled into the mod AND shown
-///     by the Unity preview (Assets/BoatStoolChests_UI/Preview/MenuPreview.cs: enter Play mode in the Preview scene / any
-///     scene with that component). It returns only the PAGE CONTENT: the hub (KydlCore) draws the window, title, mod
-///     and tab rows and the close button, so no window here. Keep game types (Player, ZNet, ...) OUT of this folder:
-///     the Unity project does not have them. The game side (which tab, game data) is src/Presentation/Hub
+///     by the Unity preview (Assets/BoatStoolChests_UI/Preview/MenuPreview.cs: enter Play mode in the Preview scene /
+///     any scene with that component). It returns only the PAGE CONTENT: the hub (KydlCore) draws the window, title,
+///     mod and tab rows and the close button, so no window here. Keep game types (Player, ZNet, ...) OUT of this
+///     folder: the Unity project does not have them. The game side (which tab, game data) is src/Presentation/Hub
 ///     (Registration/HubTabs.cs, ViewModels) in the mod; data comes in through ExamplePage. Ready-made pieces in this
 ///     folder (from WhipItUp): TabBar (tabs inside a page), ModelViewportView + ModelViewerRig (3D view of a model you
 ///     can turn / move / zoom; game side: src/Integrations/Unity/ViewerScene.Make), DetailsView + DetailGroup /

@@ -1,8 +1,8 @@
 // ExampleValueExecutor.cs - applies a decided example value, after the ownership check.
 
 using System;
-using KydlCore.Core;
 using BoatStoolChests.Core;
+using KydlCore.Core;
 
 namespace BoatStoolChests.Features.Example.Execution;
 

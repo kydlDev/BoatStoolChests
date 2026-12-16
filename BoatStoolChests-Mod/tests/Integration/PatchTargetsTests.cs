@@ -3,8 +3,8 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using Mono.Cecil;
 using BoatStoolChests.Tests.Common;
+using Mono.Cecil;
 
 namespace BoatStoolChests.Tests.Integration;
 

@@ -1,16 +1,15 @@
 // ModSync.cs - the network compatibility level and the server's say over the settings (KyNetwork).
 
 using BepInEx.Configuration;
+using BoatStoolChests.Bootstrap;
 using KydlCore.Common;
 using KydlCore.ServerSync;
-using BoatStoolChests.Bootstrap;
 
 namespace BoatStoolChests.Configuration;
 
 /// <summary>
 ///     Network compatibility and the server's say over its settings, through KydlCore 1.2.0's KyNetwork (ServerSync
-///     inside KydlCore). EveryoneMustHave: every player on a server needs this mod in exactly
-///     this version (the old
+///     inside KydlCore). EveryoneMustHave: every player on a server needs this mod in exactly this version (the old
 ///     EveryoneMustHaveMod + Patch);
 ///     a client-only mod uses KyNetworkLevel.ClientOnly (a player with it still joins servers without it; equal
 ///     versions when both have it). A shared setting is locked for players who are not server admins; the server's

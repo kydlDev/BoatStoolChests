@@ -20,7 +20,7 @@ internal static class UiText
         { "boatstoolchests_tab_example_section", "Example" },
         {
             "boatstoolchests_tab_example_note", "This is the starting tab of the mod in the KY hub (F6). Replace its " +
-                                              "content in ExampleTabView."
+                                                "content in ExampleTabView."
         },
         { "boatstoolchests_tab_example_slider", "Example value" }
     };

@@ -1,7 +1,5 @@
 // ExampleFeature.cs - the example feature: its gate, its hub tab and its command handler.
 
-using KydlCore.Common;
-using KydlCore.Core;
 using BoatStoolChests.Bootstrap;
 using BoatStoolChests.Configuration;
 using BoatStoolChests.Core;
@@ -10,6 +8,8 @@ using BoatStoolChests.Features.Example.Domain;
 using BoatStoolChests.Features.Example.Execution;
 using BoatStoolChests.Presentation.Hub.Registration;
 using BoatStoolChests.Presentation.Hub.ViewModels;
+using KydlCore.Common;
+using KydlCore.Core;
 
 namespace BoatStoolChests.Features.Example.Infrastructure;
 

@@ -3,8 +3,8 @@
 using System.Collections;
 using System.Reflection;
 using BepInEx.Configuration;
-using KydlCore.Common;
 using BoatStoolChests.Core;
+using KydlCore.Common;
 
 namespace BoatStoolChests.Configuration;
 

@@ -236,8 +236,8 @@ internal static class ModAssembly
 
 /// Makes the test process find game / BepInEx assemblies in the ref folder, and KydlCore.dll in KydlCore's build
 /// folder, when something asks for them.
-// each test project derives one [SetUpFixture] from this in its own root namespace (NUnit runs a
-// set-up fixture only for the tests in its namespace and below)
+// each test project derives one [SetUpFixture] from this in its own root namespace (NUnit runs a set-up fixture only
+// for the tests in its namespace and below)
 public abstract class GameAssemblyResolver
 {
     [OneTimeSetUp]

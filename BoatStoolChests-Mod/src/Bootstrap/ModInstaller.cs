@@ -1,18 +1,18 @@
 // ModInstaller.cs - the composition root that builds the shared services, the hub page and every feature.
 
 using BepInEx.Configuration;
-using KydlCore.Common;
-using KydlCore.Core;
 using BoatStoolChests.Core;
 using BoatStoolChests.Features.Example.Infrastructure;
 using BoatStoolChests.Presentation.Hub.Registration;
+using KydlCore.Common;
+using KydlCore.Core;
 
 namespace BoatStoolChests.Bootstrap;
 
 /// <summary>
 ///     The composition root (spec "Bootstrap"): builds the shared services (<see cref="DependencyRegistry" />), the
-///     mod's KY hub page and every feature, and hands the features to the <see cref="FeatureRegistry" />
-///, which starts / stops each one live by its Enable switch. A new feature = one <c>
+///     mod's KY hub page and every feature, and hands the features to the <see cref="FeatureRegistry" /> , which starts
+///     / stops each one live by its Enable switch. A new feature = one <c>
 ///         Add(new XFeature(...))
 ///     </c>
 ///     line here.

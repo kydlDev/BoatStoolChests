@@ -2,19 +2,19 @@
 
 using System;
 using BepInEx.Configuration;
-using KydlCore.Common;
-using KydlCore.Features.Hub.Contracts;
 using BoatStoolChests.Bootstrap;
 using BoatStoolChests.Ui;
+using KydlCore.Common;
+using KydlCore.Features.Hub.Contracts;
 
 namespace BoatStoolChests.Presentation.Hub.Registration;
 
 /// <summary>
-///     What this mod puts into the KY hub of KydlCore (F6) - the mod DECLARES its page here, KydlCore draws it
-///. There is NO menu key, window or input lock in this mod: KydlCore owns them. Row 1 of the
-///     hub shows this mod (SetModTitle), row 2 its tabs. The settings tab is always there; a feature's own tab is added
-///     by its Start and removed by its Stop (FeatureRegistry), so a feature that is switched off leaves no stale tab
-///     behind. What a tab DRAWS is a view in the Unity project
+///     What this mod puts into the KY hub of KydlCore (F6) - the mod DECLARES its page here, KydlCore draws it . There
+///     is NO menu key, window or input lock in this mod: KydlCore owns them. Row 1 of the hub shows this mod
+///     (SetModTitle), row 2 its tabs. The settings tab is always there; a feature's own tab is added by its Start and
+///     removed by its Stop (FeatureRegistry), so a feature that is switched off leaves no stale tab behind. What a tab
+///     DRAWS is a view in the Unity project
 ///     (BoatStoolChests-Unity/Assets/BoatStoolChests_UI/Runtime);
 ///     what it SHOWS (values, callbacks) comes from src/Presentation/Hub/ViewModels.
 /// </summary>

@@ -27,7 +27,8 @@ namespace BoatStoolChests.Ui
             if (root == null) { Debug.LogError("[MenuPreview] UI Toolkit panel could not be made"); return; }
             // in game the hub (KydlCore) draws the window around a tab page; the preview draws a plain window with the
             // same kit
-            var window = UiKit.Window(UiText.English("boatstoolchests_menu_title"), UiText.English("boatstoolchests_menu_" +
+            var window = UiKit.Window(UiText.English("boatstoolchests_menu_title"), UiText.English("boatstoolchests_m" +
+                "enu_" +
                 "footer"), () => Debug.Log("[MenuPreview] close pressed"), out UiScroll body);
             body.Content.Add(ExampleTabView.Build(UiText.English, new ExamplePage(5f, 0f, 10f, v => UiLog.Verbose("Me" +
                 "nuPreview: example value " + v))));

@@ -1,9 +1,9 @@
 // ExampleCommandFlowTests.cs - the example command from dispatcher to executor, without the game.
 
 using System.Collections.Generic;
-using KydlCore.Core;
 using BoatStoolChests.Features.Example.Application;
 using BoatStoolChests.Features.Example.Execution;
+using KydlCore.Core;
 
 namespace BoatStoolChests.Tests.Integration;
 

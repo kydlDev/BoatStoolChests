@@ -1,8 +1,8 @@
 // ExampleCommands.cs - the example tab's callbacks, turned into commands for the dispatcher.
 
+using BoatStoolChests.Features.Example.Application;
 using KydlCore.Common;
 using KydlCore.Core;
-using BoatStoolChests.Features.Example.Application;
 
 namespace BoatStoolChests.Presentation.Hub.Commands;
 
