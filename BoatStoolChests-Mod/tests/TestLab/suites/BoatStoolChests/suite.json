@@ -1,0 +1,20 @@
+{
+  "name": "BoatStoolChests",
+  "description": "BoatStoolChests: loads with its exact KydlCore, registers its KY hub page, every feature switches live, its commands reach the real handlers",
+  "requireMods": [
+    { "guid": "com.kydldev.BoatStoolChests", "minVersion": "1.0.0" },
+    { "guid": "com.kydldev.KydlCore", "minVersion": "1.2.0" }
+  ],
+  "configOverrides": [
+    { "guid": "com.kydldev.BoatStoolChests", "section": "General", "key": "Enable Mod", "value": "true" },
+    { "guid": "com.kydldev.BoatStoolChests", "section": "DebugLog", "key": "Enable", "value": "true" }
+  ],
+  "setup": { "timeOfDay": 0.5, "freezeTime": 1, "god": 1, "hideUnlockPopups": 1 },
+  "resetBetweenTests": true,
+  "tests": [
+    "startup-clean",
+    "hub-page",
+    "feature-toggle",
+    "example-command"
+  ]
+}

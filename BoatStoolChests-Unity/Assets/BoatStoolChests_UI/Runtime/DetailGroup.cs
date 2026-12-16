@@ -1,0 +1,33 @@
+// DetailGroup.cs - a titled block of detail rows shown by DetailsView.
+
+using System.Collections.Generic;
+
+namespace BoatStoolChests.Ui;
+
+/// <summary>
+///     A titled block of DetailRows (General, Crafting, ...) shown by DetailsView. Plain data, no Unity / Valheim
+///     types.
+/// </summary>
+internal sealed class DetailGroup
+{
+    internal readonly List<DetailRow> Rows = new();
+    internal readonly string Title;
+
+    internal DetailGroup(string title)
+    {
+        Title = title ?? "";
+    }
+
+    /// Adds a row and returns it.
+    internal DetailRow Add(string label, string value, string maxValue = "")
+    {
+        var row = new DetailRow(label, value, maxValue);
+        Rows.Add(row);
+        return row;
+    }
+
+    public override string ToString()
+    {
+        return Title + " (" + Rows.Count + " rows)";
+    }
+}
