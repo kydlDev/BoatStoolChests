@@ -118,7 +118,6 @@ internal static class SeaTestHooks
         {
             boat.Backward();
             boat.Backward();
-            boat.Backward();
         }
 
         ModLog.Verbose($"SeaTestHooks.Stop: returns {boat != null}");
