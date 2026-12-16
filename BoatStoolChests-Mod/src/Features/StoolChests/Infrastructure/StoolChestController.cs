@@ -270,6 +270,7 @@ internal sealed class StoolChestController : MonoBehaviour
             Vector3 moved = position - state.LastPosition;
             moved.y = 0f;
             float speed = moved.magnitude / dt;
+            state.Speed = speed;
             state.LastPosition = position;
             state.LastTime = Time.time;
             state.StillFor = ShipMotion.StillFor(state.StillFor, speed, dt);
@@ -290,7 +291,12 @@ internal sealed class StoolChestController : MonoBehaviour
         }
 
         state.BoatId = ship.GetString(BoatIdentity.BoatIdHash, string.Empty);
-        state.LastPosition = position;
+        if (ModLog.IsDue("StoolChestController.Ship", RuleLog.DetailSeconds))
+        {
+            ModLog.Every("StoolChestController.Ship", RuleLog.DetailSeconds,
+                $"StoolChestController.Step: ship {ship.m_uid} {state.State}, speed {state.Speed:0.00} m/s, " +
+                $"still {state.StillFor:0.#} s");
+        }
     }
 
     /// A ship that a full scan does not find three times in a row is destroyed (ZDOs of unloaded ships are found too).
@@ -520,6 +526,7 @@ internal sealed class StoolChestController : MonoBehaviour
         internal int Missed;
         internal Vector3 PlacedStool;
         internal string PrefabName = string.Empty;
+        internal float Speed;
         internal ChestState State;
         internal float StillFor;
     }
