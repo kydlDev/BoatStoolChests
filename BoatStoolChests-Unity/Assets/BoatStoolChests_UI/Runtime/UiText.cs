@@ -22,7 +22,31 @@ internal static class UiText
             "boatstoolchests_tab_example_note", "This is the starting tab of the mod in the KY hub (F6). Replace its " +
                                                 "content in ExampleTabView."
         },
-        { "boatstoolchests_tab_example_slider", "Example value" }
+        { "boatstoolchests_tab_example_slider", "Example value" },
+        { "boatstoolchests_tab_chests", "Chests" },
+        { "boatstoolchests_page_boat", "The boat you are on" },
+        { "boatstoolchests_page_noboat", "Stand or sit on a Karve, Longship or Ashlands longship to see its chests." },
+        { "boatstoolchests_page_type", "Boat" },
+        { "boatstoolchests_page_shown", "The boat chest shows" },
+        { "boatstoolchests_page_slots", "slots used" },
+        { "boatstoolchests_page_items", "items" },
+        { "boatstoolchests_page_boatchest", "Boat chest" },
+        { "boatstoolchests_page_stool", "Stool" },
+        { "boatstoolchests_page_mast", "Mast overview" },
+        { "boatstoolchests_page_admin", "Admin" },
+        { "boatstoolchests_page_admin_only", "Server admins see the restore and journal buttons here." },
+        { "boatstoolchests_page_restore", "Restore empty chests from the journal" },
+        {
+            "boatstoolchests_page_restore_note",
+            "Fills only the chests of this boat that are empty now, with what the " +
+            "server's journal saved last. Chests with items are never changed."
+        },
+        { "boatstoolchests_page_snapshot", "Write the journal now" },
+        {
+            "boatstoolchests_page_snapshot_note", "The server writes every boat's chests to " +
+                                                  "BepInEx/cache/BoatStoolChests/journal.csv (also every minute)."
+        },
+        { "boatstoolchests_page_last", "Server answer" }
     };
 
 

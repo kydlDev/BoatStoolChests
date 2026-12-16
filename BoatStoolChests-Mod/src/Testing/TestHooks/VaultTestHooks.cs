@@ -45,4 +45,44 @@ internal static class VaultTestHooks
         ModLog.Verbose($"VaultTestHooks.Journal: boat {_boatId}, returns {result}");
         return result;
     }
+
+    /// Empties one slot of the ship (0 boat chest, k + 1 stool k) as if its items were lost: "emptied slot 1".
+    [TestHook("BoatStoolChests.vault.emptySlot")]
+    private static string EmptySlot(GameObject ship, int slot)
+    {
+        ZDO zdo = ship != null ? ship.GetComponent<ZNetView>()?.GetZDO() : null;
+        ShipLayout layout = zdo != null ? VanillaChestViews.LayoutOf(zdo) : null;
+        string result = "FAIL: no ship";
+        if (layout != null)
+        {
+            List<List<ItemDrop.ItemData>> slots = BoatSlots.ReadAll(zdo, layout.Sizes);
+            slots[slot] = new List<ItemDrop.ItemData>();
+            BoatSlots.WriteAll(zdo, layout.Sizes, slots);
+            result = $"emptied slot {slot}";
+        }
+
+        ModLog.Verbose($"VaultTestHooks.EmptySlot: returns {result}");
+        return result;
+    }
+
+    /// Sends the F6 restore button's message for this ship (the same KyRpc message the button sends): "sent True".
+    [TestHook("BoatStoolChests.admin.restore")]
+    private static string Restore(GameObject ship)
+    {
+        ZDO zdo = ship != null ? ship.GetComponent<ZNetView>()?.GetZDO() : null;
+        var package = new ZPackage();
+        package.Write(zdo != null ? zdo.m_uid : ZDOID.None);
+        bool sent = KyRpc.ToServer(BoatAdmin.RestoreRpc, package);
+        ModLog.Verbose($"VaultTestHooks.Restore: returns sent {sent}");
+        return $"sent {sent}";
+    }
+
+    /// The last answer the server sent to the F6 page: "Restored 1 empty chests (7 items)".
+    [TestHook("BoatStoolChests.admin.last")]
+    private static string Last()
+    {
+        string result = BoatAdmin.LastResult;
+        ModLog.Verbose($"VaultTestHooks.Last: returns {result}");
+        return result;
+    }
 }

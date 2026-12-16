@@ -3,6 +3,7 @@
 using System;
 using BepInEx.Configuration;
 using BoatStoolChests.Bootstrap;
+using BoatStoolChests.Presentation.Hub.ViewModels;
 using BoatStoolChests.Ui;
 using KydlCore.Common;
 using KydlCore.Features.Hub.Contracts;
@@ -20,7 +21,10 @@ namespace BoatStoolChests.Presentation.Hub.Registration;
 /// </summary>
 internal static class HubTabs
 {
-    internal const string ExampleId = "example", SettingsId = "settings";
+    internal const string ExampleId = "example", SettingsId = "settings", ChestsId = "chests";
+
+    // the Chests page comes right after the example tab
+    private const int ChestsOrder = 10;
 
     // the example tab takes the default order 0 (first); the settings tab goes last
     private const int SettingsOrder = 100;
@@ -46,6 +50,24 @@ internal static class HubTabs
         ModLog.Verbose("HubTabs: example tab " + (tab != null ? "registered" : "FAILED"));
         return tab != null;
     }
+
+    /// The Chests page (stool chests feature Start): the boat you are on and the admin buttons, rebuilt every 2 s.
+    internal static bool AddChestsTab()
+    {
+        KyTab tab = KyHub.AddPage(Plugin.ModGuid, ChestsId, Loc.T("boatstoolchests_tab_chests"),
+            ChestsPage.Build, ChestsOrder, 2);
+        ModLog.Verbose("HubTabs: chests page " + (tab != null ? "registered" : "FAILED"));
+        return tab != null;
+    }
+
+    /// The stool chests feature's Stop. Expected outcome: the page is gone.
+    internal static bool RemoveChestsTab()
+    {
+        bool removed = RemoveTab(ChestsId);
+        ModLog.Verbose($"HubTabs.RemoveChestsTab: returns {removed} - tab={ChestsId}");
+        return removed;
+    }
+
 
     /// The example feature's Stop. Expected outcome: the tab is gone (true also when it was never there).
     internal static bool RemoveExampleTab()

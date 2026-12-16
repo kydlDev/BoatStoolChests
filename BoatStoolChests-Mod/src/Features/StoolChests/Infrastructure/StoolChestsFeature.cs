@@ -3,6 +3,7 @@
 using BoatStoolChests.Configuration;
 using BoatStoolChests.Core;
 using BoatStoolChests.Integrations.Valheim;
+using BoatStoolChests.Presentation.Hub.Registration;
 using KydlCore.Common;
 using KydlCore.Core;
 using UnityEngine;
@@ -41,6 +42,8 @@ internal sealed class StoolChestsFeature : IFeature
         _host = new GameObject("BoatStoolChests.SeatWatcher");
         Object.DontDestroyOnLoad(_host);
         _host.AddComponent<SeatWatcher>();
+        BoatAdmin.Register();
+        HubTabs.AddChestsTab();
         _running = true;
         ModLog.Verbose($"StoolChestsFeature.Start: returns running={_running}");
         return _running;
@@ -51,6 +54,7 @@ internal sealed class StoolChestsFeature : IFeature
         ModLog.State("stool chests feature", "started", "stopped", "boat chest views off, stored items stay");
         VanillaChestViews.Active = false;
         VanillaChestViews.ClearForced();
+        HubTabs.RemoveChestsTab();
         Object.Destroy(_host);
         _host = null;
         _running = false;

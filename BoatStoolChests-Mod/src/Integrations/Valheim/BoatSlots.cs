@@ -136,4 +136,23 @@ internal static class BoatSlots
         ModLog.Verbose($"BoatSlots.Hidden: ship {ship.m_uid}, shown {shown}, returns {hidden.Count} slots with items");
         return hidden;
     }
+
+    /// Writes every slot back (the server takes the ship ZDO first): the shown view goes into the boat chest in its
+    /// width, the others into their keys; while the mast overview is shown everything goes into the boat chest.
+    internal static void WriteAll(ZDO ship, IReadOnlyList<SlotSize> sizes, IReadOnlyList<List<ItemDrop.ItemData>> slots)
+    {
+        int shown = ship.GetInt(ShownHash);
+        SlotSize[] view = new[] { sizes[0] };
+        ship.SetOwner(ZDOMan.GetSessionID());
+        for (int s = 0; s < sizes.Count; s++)
+        {
+            bool inView = shown == ShowsMast || shown == s;
+            ship.Set(SlotHash(s), Layout(inView ? new List<ItemDrop.ItemData>() : slots[s], new[] { sizes[s] })[0]);
+        }
+
+        List<ItemDrop.ItemData> visible = shown == ShowsMast ? slots.SelectMany(i => i).ToList() : slots[shown];
+        ship.Set(ZDOVars.s_items, Layout(visible, view)[0]);
+        ModLog.Verbose(
+            $"BoatSlots.WriteAll: ship {ship.m_uid}, shown {shown}, {Total(slots.SelectMany(i => i))} items");
+    }
 }
