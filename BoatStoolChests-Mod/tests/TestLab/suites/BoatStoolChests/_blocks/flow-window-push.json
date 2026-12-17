@@ -1,0 +1,78 @@
+{
+    "steps":  [
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.reset",
+                      "expect":  "reset"
+                  },
+                  {
+                      "do":  "use",
+                      "block":  "boatFilledLand",
+                      "args":  {
+                                   "prefab":  "{{prefab}}"
+                               }
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.srvShow",
+                      "args":  {
+                                   "ship":  "ship",
+                                   "view":  1
+                               },
+                      "contains":  "swapped True, shown 1",
+                      "label":  "the boat chest shows stool 0"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.interact",
+                      "args":  {
+                                   "index":  0,
+                                   "ship":  "ship",
+                                   "kind":  "stool"
+                               },
+                      "contains":  "attached False"
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  3
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.state",
+                      "contains":  "block0 Wood 7"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.srvAdd",
+                      "args":  {
+                                   "ship":  "ship",
+                                   "count":  2,
+                                   "prefab":  "Resin"
+                               },
+                      "expect":  "added",
+                      "label":  "a crafting mod changes the chest behind the window"
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  3
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.state",
+                      "contains":  "block0 Resin 2 Wood 7",
+                      "label":  "the window got the change pushed"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.local.close",
+                      "expect":  "closed"
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  2
+                  },
+                  {
+                      "do":  "cleanArena"
+                  }
+              ]
+}

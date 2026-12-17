@@ -1,5 +1,5 @@
 { "steps": [
-  { "do": "spawn", "prefab": "{{prefab}}", "dz": 10, "owner": "me", "as": "ship" },
+  { "do": "wait", "seconds": 4, "label": "the area has time to load" }, { "do": "wait", "until": { "check": "hook", "name": "BoatStoolChests.boat.groundAhead", "args": { "distance": 20 }, "expect": "ground ok" }, "timeout": 40, "label": "solid ground 20 m ahead before the boat is spawned there" }, { "do": "spawn", "prefab": "{{prefab}}", "dz": 20, "owner": "me", "as": "ship" },
   { "do": "wait", "seconds": 2 },
   { "do": "hook", "name": "BoatStoolChests.boat.layout", "args": { "ship": "ship" },
     "regex": "^stools {{stools}}, masts [1-9], nearest (0\\.[3-9][0-9]|[1-9][0-9]*\\.[0-9]+) m$",

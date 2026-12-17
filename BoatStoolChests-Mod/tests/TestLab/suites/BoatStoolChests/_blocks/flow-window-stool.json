@@ -1,0 +1,126 @@
+{
+    "steps":  [
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.reset",
+                      "expect":  "reset"
+                  },
+                  {
+                      "do":  "use",
+                      "block":  "boatFilledLand",
+                      "args":  {
+                                   "prefab":  "{{prefab}}"
+                               }
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.interact",
+                      "args":  {
+                                   "index":  0,
+                                   "ship":  "ship",
+                                   "kind":  "stool"
+                               },
+                      "contains":  "attached False"
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  3
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.state",
+                      "contains":  "refusal \u0027-\u0027, block0 Wood 7",
+                      "label":  "the window shows the chest of stool 0"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.locks",
+                      "args":  {
+                                   "ship":  "ship"
+                               },
+                      "contains":  "held 1",
+                      "label":  "the server holds the chest for this player"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.add",
+                      "args":  {
+                                   "prefab":  "Stone",
+                                   "block":  0,
+                                   "count":  2
+                               },
+                      "contains":  "added 2 Stone"
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  2
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.s1.state",
+                      "args":  {
+                                   "ship":  "ship"
+                               },
+                      "contains":  "stool0 Stone 2 Wood 7",
+                      "label":  "the server stored the change at once"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.local.close",
+                      "expect":  "closed"
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  2
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.locks",
+                      "args":  {
+                                   "ship":  "ship"
+                               },
+                      "contains":  "windows 0",
+                      "label":  "closing freed the chest"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.locks",
+                      "args":  {
+                                   "ship":  "ship"
+                               },
+                      "contains":  "held 0"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.interact",
+                      "args":  {
+                                   "index":  0,
+                                   "ship":  "ship",
+                                   "kind":  "stool"
+                               },
+                      "contains":  "attached False"
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  3
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.state",
+                      "contains":  "refusal \u0027-\u0027, block0 Stone 2 Wood 7",
+                      "label":  "the chest keeps what was put in"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.local.close",
+                      "expect":  "closed"
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  2
+                  },
+                  {
+                      "do":  "cleanArena"
+                  }
+              ]
+}

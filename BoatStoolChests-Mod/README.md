@@ -8,9 +8,9 @@ overview that shows every chest of the boat as one inventory. **In development, 
   Plain **E** still sits down as usual.
 - **Own lock per chest.** Only one player can have a given chest open at a time, but two players can use two different
   stool chests of the same boat together.
-- **Mast overview.** Shows the boat chest and all stool chests of the boat as one unified inventory. It opens at any time, even while another player has a stool chest open; every move is applied to the stored items right away.
-- **Size follows the boat.** A stool chest is 5x2 slots, or the size of the boat's own chest when that is bigger
-  (at most 8 columns).
+- **Mast overview** (**Shift+E** at the mast, window **Boat inventory (all chests)**). Shows the boat chest and all stool chests as one inventory. It opens even while another player has a stool chest open; chests in use by others are left out and the window says how many. Every move is applied right away.
+- **Size follows the boat.** A stool chest is at least 5x2 slots. When another mod makes the boat's chest bigger (say
+  8x10) the stool chests copy that size exactly. The mod never adds cells for items: a full chest refuses more.
 - **Works at any speed**, also while the boat sails at full speed.
 - **Nothing is lost.** The items are stored with the boat, so they survive zone unloading, logging out and server
   restarts. A journal of every chest is kept in `BepInEx/cache/BoatStoolChests/journal.csv` (the mod never deletes it).
@@ -41,11 +41,14 @@ Edits to the file are picked up while the game runs.
 ## Multiplayer
 With the mod **only on the server**, every player (also console players and players without the mod) gets the stool chests: sit on a stool and open the boat chest, and it shows that stool's chest. Sit at the mast and open the boat chest for the overview of all chests. A stool too far from the boat chest: sit on it, stand up and open the boat chest within a minute; it shows that stool's chest once. Only one such player per boat can have the boat chest open at a time, and the chest shows in the boat chest's width.
 
-With the mod on the server **and** your PC you also get Shift+E on the stools and the mast overview without sitting down (in development).
+With the mod on the server **and** your PC you also get Shift+E on the stools and the mast overview without sitting down .
 
 ## Limitations
 - Without the mod on your PC you open the stool chests through the boat chest. The game closes a chest window when you are more than 4 m away, so only some seats can open it directly (Karve: 2 stools and the mast; Longship: 2 stools; Ashlands longship: 6 stools). For the others, sit on the stool, stand up and open the boat chest within a minute.
 - Without the mod on your PC only one player per boat can use the boat chest at a time, and it shows in the boat chest's width.
+
+## FAQ
+More answers (sizes, locks, console players, lost items) are in the FAQ on the mod page.
 
 ## Bug reports
 Turn on `[DebugLog] Enable`, reproduce the problem, and attach `BepInEx/LogOutput.log`.

@@ -9,10 +9,10 @@
       "contains": "arena at",
       "label": "start on the arena spot"
     },
-    {
+    { "do": "wait", "seconds": 4, "label": "the area has time to load" }, { "do": "wait", "until": { "check": "hook", "name": "BoatStoolChests.boat.groundAhead", "args": { "distance": 20 }, "expect": "ground ok" }, "timeout": 40, "label": "solid ground 20 m ahead before the boat is spawned there" }, {
       "do": "spawn",
       "prefab": "Karve",
-      "dz": 6,
+      "dz": 20,
       "owner": "me",
       "as": "ship"
     },

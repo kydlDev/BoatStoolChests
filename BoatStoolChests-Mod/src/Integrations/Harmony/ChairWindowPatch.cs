@@ -1,0 +1,48 @@
+// ChairWindowPatch.cs - Harmony patches on Chair: Shift+E on a stool or the mast of a boat opens the chest window.
+// kydl:read-only-observer - the patch only compares the player who pressed Shift+E; it never drives a creature.
+
+using BoatStoolChests.Integrations.Valheim;
+using HarmonyLib;
+using KydlCore.Common;
+
+namespace BoatStoolChests.Integrations.Harmony;
+
+/// <summary>
+///     D-027. Shift+E (the game's alternative interact) on a seat of a boat with stool chests asks the server for the
+///     chest window instead of sitting down; plain E still sits. Every other chair is left alone.
+/// </summary>
+[HarmonyPatch(typeof(Chair), nameof(Chair.Interact))]
+internal static class ChairInteractPatch
+{
+    [HarmonyPrefix]
+    private static bool Prefix(Chair __instance, Humanoid human, bool hold, bool alt, ref bool __result)
+    {
+        bool run = true;
+        if (alt && human != null && human == Player.m_localPlayer && StoolWindowClient.TryStart(__instance, hold))
+        {
+            __result = true;
+            run = false;
+        }
+
+        ModLog.Every("ChairInteractPatch.Prefix", 2d,
+            $"ChairInteractPatch.Prefix: alt {alt}, hold {hold}, returns run={run}");
+        return run;
+    }
+}
+
+/// <summary>The hover text of such a seat names the Shift+E chest.</summary>
+[HarmonyPatch(typeof(Chair), nameof(Chair.GetHoverText))]
+internal static class ChairHoverPatch
+{
+    [HarmonyPostfix]
+    private static void Postfix(Chair __instance, ref string __result)
+    {
+        if (StoolWindowClient.IsBoatSeat(__instance, out bool mast))
+        {
+            string what = mast ? "boat inventory" : "stool chest";
+            __result += $"\n[<color=yellow><b>Shift+E</b></color>] {what}";
+        }
+
+        ModLog.Every("ChairHoverPatch.Postfix", 5d, $"ChairHoverPatch.Postfix: returns {__result.Length} characters");
+    }
+}

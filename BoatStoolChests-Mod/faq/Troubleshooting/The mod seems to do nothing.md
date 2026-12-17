@@ -1,3 +1,7 @@
-The mod seems to do nothing, what do I check?
+# The mod seems to do nothing, what should I check?
 
-One short question as the first line (Hexium shows it as the title), the answer below it. Keep README.md for what the mod is and how to install it; put how-to and troubleshooting answers here, one file per question. Files go into faq/ at the zip root (or faq/<Section name>/ for a group), at most 100, Windows-safe file names. Delete this sample file when the mod has real entries.
+1. The mod needs **KydlCore** (the mod manager installs it for you). Without it the mod does not start.
+2. Open the F6 menu and look for the **Chests** page. If it is missing, the mod did not load: check `BepInEx/LogOutput.log`.
+3. Make sure `[General] Enable Mod` is `true` in `com.kydldev.BoatStoolChests.cfg`.
+4. Only the vanilla boats are supported: Karve, Longship and Ashlands longship. Other boats keep their normal chest.
+5. For bug reports turn on `[DebugLog] Enable`, reproduce the problem and attach `BepInEx/LogOutput.log`.

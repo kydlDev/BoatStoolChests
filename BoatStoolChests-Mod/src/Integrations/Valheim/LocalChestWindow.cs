@@ -25,6 +25,9 @@ internal static class LocalChestWindow
     /// The open window's container (null when none is open).
     internal static Container Chest { get; private set; }
 
+    /// True while the mod itself changes the items (a push from the server): nothing is reported.
+    internal static bool Muted { get; set; }
+
     /// The items after every change (saved inventory bytes).
     internal static event Action<byte[]> Changed;
 
@@ -120,6 +123,12 @@ internal static class LocalChestWindow
 
     private static void OnChanged()
     {
+        if (Muted)
+        {
+            ModLog.Verbose($"LocalChestWindow.OnChanged: muted {Muted}, change not reported");
+            return;
+        }
+
         byte[] bytes = Items();
         Changed?.Invoke(bytes);
         ModLog.Verbose($"LocalChestWindow.OnChanged: {bytes.Length} bytes");

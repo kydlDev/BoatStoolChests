@@ -48,6 +48,7 @@ internal static class VanillaChestViews
     {
         int forgotten = Remembered.Count;
         Remembered.Clear();
+        StoolWindowServer.ResetForWorld();
         _handledMsg = 0;
         ModLog.Verbose($"VanillaChestViews.ResetForWorld: {forgotten} remembered seats forgotten");
     }
@@ -90,7 +91,14 @@ internal static class VanillaChestViews
             BoatLedger.Track(ship);
             int view = ViewFor(sender, ship, layout);
             int shown = ship.GetInt(BoatSlots.ShownHash);
-            if (Blocked(ship, view))
+            if (StoolWindowServer.Locks.Blocks(ship.m_uid.ToString(), view, sender))
+            {
+                ZRoutedRpc.instance.InvokeRoutedRPC(sender, ship.m_uid, "RPC_OpenResponse", false);
+                ModLog.Warn(
+                    $"VanillaChestViews.TryOpen: view {view} of ship {ship.m_uid} is held by a player's window");
+                granted = true;
+            }
+            else if (Blocked(ship, view))
             {
                 ZRoutedRpc.instance.InvokeRoutedRPC(sender, ship.m_uid, "RPC_OpenResponse", false);
                 ModLog.Warn($"VanillaChestViews.TryOpen: ship {ship.m_uid} has a hidden chest that lost items, " +
@@ -127,7 +135,7 @@ internal static class VanillaChestViews
 
     /// True when the wanted view would show a hidden chest that lost items (the mast overview shows them all): opening
     /// it would make the loss legitimate (D-025). The shown view is recorded first.
-    private static bool Blocked(ZDO ship, int view)
+    internal static bool Blocked(ZDO ship, int view)
     {
         BoatLedger.ConfirmShown(ship);
         List<(int Slot, List<ItemDrop.ItemData> Saved)> glitched = BoatLedger.Glitched(ship);
@@ -183,7 +191,7 @@ internal static class VanillaChestViews
         ModLog.Verbose($"VanillaChestViews.RememberSeat: peer {peer}, ship {ship}, view {view}");
     }
 
-    private static ZDO PlayerZdo(long sender)
+    internal static ZDO PlayerZdo(long sender)
     {
         ZDO zdo = null;
         if (sender == ZDOMan.GetSessionID() && Player.m_localPlayer != null)

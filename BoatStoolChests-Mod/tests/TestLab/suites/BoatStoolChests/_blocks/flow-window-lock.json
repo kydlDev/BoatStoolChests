@@ -1,0 +1,223 @@
+{
+    "steps":  [
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.reset",
+                      "expect":  "reset"
+                  },
+                  {
+                      "do":  "use",
+                      "block":  "boatFilledLand",
+                      "args":  {
+                                   "prefab":  "{{prefab}}"
+                               }
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.peer.open",
+                      "args":  {
+                                   "peer":  901,
+                                   "ship":  "ship",
+                                   "view":  1
+                               },
+                      "contains":  "shown view 1, 1 sections (slots 1), 0 skipped",
+                      "label":  "a second player takes stool 0"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.locks",
+                      "args":  {
+                                   "ship":  "ship"
+                               },
+                      "contains":  "slot1 901"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.peer.open",
+                      "args":  {
+                                   "peer":  902,
+                                   "ship":  "ship",
+                                   "view":  1
+                               },
+                      "contains":  "refused: Another player uses this chest.",
+                      "label":  "a third player is refused"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.interact",
+                      "args":  {
+                                   "index":  0,
+                                   "ship":  "ship",
+                                   "kind":  "stool"
+                               },
+                      "contains":  "attached False"
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  3
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.state",
+                      "contains":  "open False",
+                      "label":  "the held chest does not open for this player"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.state",
+                      "contains":  "refusal \u0027Another player uses this chest.\u0027"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.s1.close",
+                      "expect":  "closed"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.containerOpen",
+                      "expect":  "container open False",
+                      "label":  "precondition: no vanilla chest window is open"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.s1.force",
+                      "args":  {
+                                   "who":  "me",
+                                   "view":  1
+                               },
+                      "contains":  "forced"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.s1.openLocal",
+                      "args":  {
+                                   "ship":  "ship"
+                               },
+                      "expect":  "opened",
+                      "label":  "the vanilla boat chest asks for the held chest"
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  3
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.containerOpen",
+                      "expect":  "container open False",
+                      "label":  "the vanilla view refuses a held chest"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.s1.state",
+                      "args":  {
+                                   "ship":  "ship"
+                               },
+                      "contains":  "shown 0 | view Stone 3",
+                      "label":  "the boat chest still shows the boat chest"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.s1.unforce",
+                      "expect":  "unforced"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.peer.save",
+                      "args":  {
+                                   "peer":  902,
+                                   "prefab":  "Resin",
+                                   "ship":  "ship",
+                                   "count":  4,
+                                   "slot":  1
+                               },
+                      "expect":  "saved False",
+                      "label":  "saving without holding the chest is refused"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.peer.saveFar",
+                      "args":  {
+                                   "peer":  901,
+                                   "ship":  "ship",
+                                   "slot":  1
+                               },
+                      "expect":  "saved False",
+                      "label":  "a stack outside the chest\u0027s cells is refused, a chest never grows"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.peer.save",
+                      "args":  {
+                                   "peer":  901,
+                                   "prefab":  "Resin",
+                                   "ship":  "ship",
+                                   "count":  4,
+                                   "slot":  1
+                               },
+                      "expect":  "saved True",
+                      "label":  "the holder saves"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.s1.state",
+                      "args":  {
+                                   "ship":  "ship"
+                               },
+                      "contains":  "stool0 Resin 4"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.peer.close",
+                      "args":  {
+                                   "peer":  901,
+                                   "ship":  "ship"
+                               },
+                      "expect":  "closed"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.locks",
+                      "args":  {
+                                   "ship":  "ship"
+                               },
+                      "contains":  "held 0"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.interact",
+                      "args":  {
+                                   "index":  0,
+                                   "ship":  "ship",
+                                   "kind":  "stool"
+                               },
+                      "contains":  "attached False"
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  3
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.state",
+                      "contains":  "refusal \u0027-\u0027, block0 Resin 4",
+                      "label":  "now free: opens with what the other player saved"
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.local.close",
+                      "expect":  "closed"
+                  },
+                  {
+                      "do":  "wait",
+                      "seconds":  2
+                  },
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.window.peer.reset",
+                      "expect":  "peers gone"
+                  },
+                  {
+                      "do":  "cleanArena"
+                  }
+              ]
+}

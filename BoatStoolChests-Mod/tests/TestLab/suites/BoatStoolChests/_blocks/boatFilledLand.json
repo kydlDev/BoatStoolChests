@@ -1,0 +1,9 @@
+{
+  "params": { "prefab": "Karve" },
+  "steps": [
+    { "do": "use", "block": "boatStart", "args": { "prefab": "{{prefab}}" } },
+    { "do": "wait", "until": { "check": "hook", "name": "BoatStoolChests.sea.board", "args": { "ship": "ship" }, "expect": "aboard" }, "timeout": 20, "label": "the player is moved onto the boat that stands 20 m away" },
+    { "do": "wait", "seconds": 1 },
+    { "do": "hook", "name": "BoatStoolChests.s1.fill", "args": { "ship": "ship" }, "expect": "filled" }
+  ]
+}

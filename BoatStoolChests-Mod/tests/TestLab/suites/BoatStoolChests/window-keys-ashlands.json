@@ -1,0 +1,33 @@
+{
+    "name":  "window-keys-ashlands",
+    "description":  "D-027 stage B: Shift+E names a stool chest in the hover text and opens the window, plain E still sits [Ashlands longship]",
+    "timeout":  150,
+    "steps":  [
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.arena",
+                      "contains":  "arena at",
+                      "label":  "start on the arena spot"
+                  },
+                  {
+                      "do":  "use",
+                      "block":  "flow-window-keys",
+                      "args":  {
+                                   "prefab":  "VikingShip_Ashlands",
+                                   "chests":  18,
+                                   "slotsLeft":  17
+                               }
+                  }
+              ],
+    "asserts":  [
+                    {
+                        "check":  "hook",
+                        "name":  "kc.errorsThisTest",
+                        "expect":  "errors 0"
+                    },
+                    {
+                        "check":  "noErrors",
+                        "source":  "BoatStoolChests"
+                    }
+                ]
+}

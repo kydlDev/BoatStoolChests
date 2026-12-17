@@ -1,7 +1,7 @@
 { "steps": [
     {
       "do": "use",
-      "block": "boatFilled", "args": { "prefab": "{{prefab}}" }
+      "block": "boatFilledLand", "args": { "prefab": "{{prefab}}" }
     },
     {
       "do": "hook",

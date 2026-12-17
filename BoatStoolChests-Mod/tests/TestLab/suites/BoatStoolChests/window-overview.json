@@ -1,0 +1,33 @@
+{
+    "name":  "window-overview",
+    "description":  "D-027 stage C: the mast overview shows every free chest block by block, leaves out held ones and takes them over when freed [Karve]",
+    "timeout":  150,
+    "steps":  [
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.arena",
+                      "contains":  "arena at",
+                      "label":  "start on the arena spot"
+                  },
+                  {
+                      "do":  "use",
+                      "block":  "flow-window-overview",
+                      "args":  {
+                                   "prefab":  "Karve",
+                                   "chests":  4,
+                                   "slotsLeft":  3
+                               }
+                  }
+              ],
+    "asserts":  [
+                    {
+                        "check":  "hook",
+                        "name":  "kc.errorsThisTest",
+                        "expect":  "errors 0"
+                    },
+                    {
+                        "check":  "noErrors",
+                        "source":  "BoatStoolChests"
+                    }
+                ]
+}

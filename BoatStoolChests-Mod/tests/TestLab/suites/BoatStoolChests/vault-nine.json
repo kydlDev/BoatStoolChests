@@ -1,0 +1,7 @@
+{
+  "name": "vault-nine",
+  "description": "T-024: nine stacks in three chests become crates when the boat is destroyed [Karve]",
+  "timeout": 120,
+  "steps": [ { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" }, { "do": "use", "block": "flow-vault-nine", "args": { "prefab": "Karve" } } ],
+  "asserts": [ { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" }, { "check": "noErrors", "source": "BoatStoolChests" } ]
+}

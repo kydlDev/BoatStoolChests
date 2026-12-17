@@ -43,6 +43,8 @@ internal sealed class StoolChestsFeature : IFeature
         Object.DontDestroyOnLoad(_host);
         _host.AddComponent<SeatWatcher>();
         BoatAdmin.Register();
+        StoolWindowServer.Register();
+        StoolWindowClient.Register();
         HubTabs.AddChestsTab();
         _running = true;
         ModLog.Verbose($"StoolChestsFeature.Start: returns running={_running}");

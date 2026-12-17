@@ -61,6 +61,7 @@ internal static class BoatLedger
                 changed++;
                 ShownHash[id] = hash;
                 ConfirmShown(ship);
+                StoolWindowServer.ShownChanged(ship);
             }
         }
 

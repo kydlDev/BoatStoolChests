@@ -41,9 +41,11 @@ public readonly struct JournalItem
 /// </summary>
 public sealed class JournalChest
 {
-    public JournalChest(string key, int width, int height, byte[] items, IReadOnlyList<JournalItem> cells)
+    public JournalChest(string key, int width, int height, byte[] items, IReadOnlyList<JournalItem> cells,
+        string world = "")
     {
         Key = key;
+        World = world ?? string.Empty;
         Width = width;
         Height = height;
         Items = items;
@@ -51,11 +53,16 @@ public sealed class JournalChest
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose(
-                $"JournalChest(key={key}, size={width}x{height}, bytes={items.Length}, cells={cells.Count})");
+                $"JournalChest(key={key}, size={width}x{height}, bytes={items.Length}, cells={cells.Count}, " +
+                $"world={RuleLog.Shown(world)})");
         }
     }
 
     public string Key { get; }
+
+    /// The world the chest was recorded in (ZNet world uid as text); empty for rows written before the column existed.
+    public string World { get; }
+
     public int Width { get; }
     public int Height { get; }
 
@@ -67,7 +74,7 @@ public sealed class JournalChest
 
 /// <summary>
 ///     CSV format of the journal (decisions D-009, D-019). One table with the columns
-///     kind,key,width,height,x,y,prefab,stack,quality,variant,data. A "chest" row holds the key, the size and the
+///     kind,key,width,height,x,y,prefab,stack,quality,variant,data,world. A "chest" row holds the key, the size and the
 ///     game's saved item data (base64); an "item" row after it holds one cell (key, x, y, prefab, stack, quality,
 ///     variant), so a spreadsheet shows what every chest holds. The first row names the columns; rows of another kind
 ///     and lines starting with # are ignored. No value contains a comma. Pure: unit-tested in
@@ -75,8 +82,12 @@ public sealed class JournalChest
 /// </summary>
 internal static class JournalFormat
 {
-    internal const string Header = "kind,key,width,height,x,y,prefab,stack,quality,variant,data";
+    internal const string Header = "kind,key,width,height,x,y,prefab,stack,quality,variant,data,world";
+
+    /// Columns every row has; the world column after them is optional so older journals still load.
     private const int Columns = 11;
+
+    private const int WorldColumn = 11;
 
     internal static string Serialize(IReadOnlyList<JournalChest> chests)
     {
@@ -85,12 +96,13 @@ internal static class JournalFormat
         foreach (JournalChest chest in chests)
         {
             text.Append("chest,").Append(chest.Key).Append(',').Append(chest.Width).Append(',').Append(chest.Height)
-                .Append(",,,,,,,").Append(Convert.ToBase64String(chest.Items)).Append('\n');
+                .Append(",,,,,,,").Append(Convert.ToBase64String(chest.Items)).Append(',').Append(chest.World)
+                .Append('\n');
             foreach (JournalItem item in chest.Cells)
             {
                 text.Append("item,").Append(chest.Key).Append(",,,").Append(item.X).Append(',').Append(item.Y)
                     .Append(',').Append(item.Prefab).Append(',').Append(item.Stack).Append(',').Append(item.Quality)
-                    .Append(',').Append(item.Variant).Append(",\n");
+                    .Append(',').Append(item.Variant).Append(',').Append(',').Append(chest.World).Append('\n');
             }
         }
 
@@ -108,6 +120,7 @@ internal static class JournalFormat
         var chests = new List<JournalChest>();
         var cells = new List<JournalItem>();
         string key = null;
+        string world = string.Empty;
         int width = 0, height = 0;
         byte[] items = null;
         bad = 0;
@@ -117,10 +130,11 @@ internal static class JournalFormat
             string[] part = line.Split(',');
             if (part[0] == "chest")
             {
-                Flush(chests, key, width, height, items, cells);
+                Flush(chests, key, width, height, items, cells, world);
                 cells = new List<JournalItem>();
                 key = null;
                 items = null;
+                world = part.Length > WorldColumn ? part[WorldColumn] : string.Empty;
                 if (!TryChest(part, out key, out width, out height, out items))
                 {
                     bad++;
@@ -134,7 +148,7 @@ internal static class JournalFormat
             }
         }
 
-        Flush(chests, key, width, height, items, cells);
+        Flush(chests, key, width, height, items, cells, world);
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose(
@@ -145,12 +159,12 @@ internal static class JournalFormat
     }
 
     private static void Flush(List<JournalChest> chests, string key, int width, int height, byte[] items,
-        List<JournalItem> cells)
+        List<JournalItem> cells, string world)
     {
         bool added = key != null && items != null;
         if (added)
         {
-            chests.Add(new JournalChest(key, width, height, items, cells));
+            chests.Add(new JournalChest(key, width, height, items, cells, world));
         }
 
         if (RuleLog.IsOn())
@@ -165,7 +179,8 @@ internal static class JournalFormat
         width = 0;
         height = 0;
         items = null;
-        bool ok = part.Length == Columns && ChestKey.TryParse(part[1], out _, out _) && Int(part[2], out width) &&
+        bool ok = part.Length >= Columns && part.Length <= Columns + 1 && ChestKey.TryParse(part[1], out _, out _) &&
+                  Int(part[2], out width) &&
                   Int(part[3], out height) && width > 0 && height > 0;
         if (ok)
         {
@@ -197,7 +212,8 @@ internal static class JournalFormat
     {
         item = default;
         int x = 0, y = 0, stack = 0, quality = 0, variant = 0;
-        bool ok = part.Length == Columns && Int(part[4], out x) && Int(part[5], out y) && Int(part[7], out stack) &&
+        bool ok = part.Length >= Columns && part.Length <= Columns + 1 && Int(part[4], out x) && Int(part[5], out y) &&
+                  Int(part[7], out stack) &&
                   Int(part[8], out quality) && Int(part[9], out variant);
         if (ok)
         {

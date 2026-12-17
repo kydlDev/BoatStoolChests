@@ -6,7 +6,7 @@
     { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" },
     {
       "do": "use",
-      "block": "boatFilled"
+      "block": "boatFilledLand"
     },
     {
       "do": "hook",

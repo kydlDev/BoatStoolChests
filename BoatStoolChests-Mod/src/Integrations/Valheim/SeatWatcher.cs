@@ -1,5 +1,6 @@
 // SeatWatcher.cs - server MonoBehaviour: remembers which boat seat every player sits on (D-023).
 
+using System.Collections.Generic;
 using BoatStoolChests.Core;
 using BoatStoolChests.Features.StoolChests.Domain;
 using KydlCore.Common;
@@ -33,10 +34,14 @@ internal sealed class SeatWatcher : MonoBehaviour
 
             _seated = 0;
             BoatLedger.Poll();
+            var connected = new List<long> { ZDOMan.GetSessionID() };
             foreach (ZNetPeer peer in ZNet.instance.GetPeers())
             {
+                connected.Add(peer.m_uid);
                 Look(peer.m_uid, ZDOMan.instance.GetZDO(peer.m_characterID));
             }
+
+            StoolWindowServer.Tick(connected);
 
             if (Player.m_localPlayer != null)
             {

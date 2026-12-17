@@ -1,5 +1,6 @@
 // JournalFormatTests.cs - unit tests of the chest journal text format (decision D-009).
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using BoatStoolChests.Features.StoolChests.Domain;
@@ -62,5 +63,27 @@ public class JournalFormatTests
         List<JournalChest> parsed = JournalFormat.Parse(text, out int bad);
         Assert.That(bad, Is.EqualTo(0));
         Assert.That(parsed[0].Cells.Count, Is.EqualTo(2));
+    }
+
+    [Test]
+    public void SerializeThenParse_KeepsTheWorldOfEveryChest()
+    {
+        var chest = new JournalChest(Boat + "#1", 5, 2, new byte[] { 4 },
+            new[] { new JournalItem(0, 0, "Wood", 3, 1, 0) }, "8812345");
+        List<JournalChest> parsed = JournalFormat.Parse(JournalFormat.Serialize(new[] { chest }), out int bad);
+        Assert.That(bad, Is.EqualTo(0));
+        Assert.That(parsed.Single().World, Is.EqualTo("8812345"));
+        Assert.That(parsed.Single().Cells.Count, Is.EqualTo(1));
+    }
+
+    [Test]
+    public void Parse_AJournalWithoutTheWorldColumnStillLoads()
+    {
+        string old = JournalFormat.Header.Replace(",world", string.Empty) + "\nchest," + Boat + "#1,5,2,,,,,,," +
+                     Convert.ToBase64String(new byte[] { 4 }) + "\nitem," + Boat + "#1,,,0,0,Wood,3,1,0,\n";
+        List<JournalChest> parsed = JournalFormat.Parse(old, out int bad);
+        Assert.That(bad, Is.EqualTo(0));
+        Assert.That(parsed.Single().World, Is.EqualTo(string.Empty));
+        Assert.That(parsed.Single().Cells.Count, Is.EqualTo(1));
     }
 }

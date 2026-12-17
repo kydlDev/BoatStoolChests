@@ -1,6 +1,7 @@
 // BoatVault.cs - server: keeps the stool chests safe (journal snapshot, cargo crates when a ship is destroyed).
 
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using BoatStoolChests.Core;
 using BoatStoolChests.Features.StoolChests.Domain;
@@ -124,8 +125,11 @@ internal static class BoatVault
         var cells = BoatSlots.Read(bytes).Select(i => new JournalItem(i.m_gridPos.x, i.m_gridPos.y,
             i.m_dropPrefab != null ? i.m_dropPrefab.name : i.m_shared.m_name, i.m_stack, i.m_quality,
             i.m_variant)).ToList();
-        var chest = new JournalChest(key, size.Width, size.Height, bytes, cells);
-        ModLog.Verbose($"BoatVault.ToJournal: {key}, returns {cells.Count} cells");
+        string world = ZNet.instance != null
+            ? ZNet.instance.GetWorldUID().ToString(CultureInfo.InvariantCulture)
+            : string.Empty;
+        var chest = new JournalChest(key, size.Width, size.Height, bytes, cells, world);
+        ModLog.Verbose($"BoatVault.ToJournal: {key}, world {world}, returns {cells.Count} cells");
         return chest;
     }
 

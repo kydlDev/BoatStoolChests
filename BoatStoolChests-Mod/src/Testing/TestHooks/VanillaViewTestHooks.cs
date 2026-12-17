@@ -166,6 +166,42 @@ internal static class VanillaViewTestHooks
         return package.GetArray();
     }
 
+    /// Three different stacks in each of the three hidden stool chests (nine in all, the boat chest empty): "nine
+    /// stacks".
+    [TestHook("BoatStoolChests.s1.fillNine")]
+    private static string FillNine(GameObject ship)
+    {
+        ZDO zdo = ship != null ? ship.GetComponent<ZNetView>()?.GetZDO() : null;
+        string result = "FAIL: no ship";
+        if (zdo != null)
+        {
+            zdo.SetOwner(ZDOMan.GetSessionID());
+            zdo.Set(ZDOVars.s_items, PackMany());
+            zdo.Set(BoatSlots.StoolHash(0), PackMany("Wood", "Stone", "Resin"));
+            zdo.Set(BoatSlots.StoolHash(1), PackMany("Flint", "Coal", "Feathers"));
+            zdo.Set(BoatSlots.StoolHash(2), PackMany("LeatherScraps", "DeerHide", "Coins"));
+            zdo.Set(BoatSlots.ShownHash, BoatSlots.ShowsBoat);
+            result = "nine stacks";
+        }
+
+        ModLog.Verbose($"VanillaViewTestHooks.FillNine: returns {result}");
+        return result;
+    }
+
+    private static byte[] PackMany(params string[] prefabs)
+    {
+        var inventory = new Inventory("s1", null, 8, 8);
+        foreach (string prefab in prefabs)
+        {
+            inventory.AddItem(ZNetScene.instance.GetPrefab(prefab), 5);
+        }
+
+        var package = new ZPackage();
+        inventory.Save(package);
+        ModLog.Verbose($"VanillaViewTestHooks.PackMany: {prefabs.Length} stacks, returns {package.Size()} bytes");
+        return package.GetArray();
+    }
+
     /// Forgets every forced view (a test that forced views ends with this): "unforced".
     [TestHook("BoatStoolChests.s1.unforce")]
     private static string Unforce()

@@ -1,0 +1,33 @@
+{
+    "name":  "window-lock",
+    "description":  "D-027 stage B: one player per chest; the vanilla view, other windows and saves without the lock are refused [Karve]",
+    "timeout":  150,
+    "steps":  [
+                  {
+                      "do":  "hook",
+                      "name":  "BoatStoolChests.arena",
+                      "contains":  "arena at",
+                      "label":  "start on the arena spot"
+                  },
+                  {
+                      "do":  "use",
+                      "block":  "flow-window-lock",
+                      "args":  {
+                                   "prefab":  "Karve",
+                                   "chests":  4,
+                                   "slotsLeft":  3
+                               }
+                  }
+              ],
+    "asserts":  [
+                    {
+                        "check":  "hook",
+                        "name":  "kc.errorsThisTest",
+                        "expect":  "errors 0"
+                    },
+                    {
+                        "check":  "noErrors",
+                        "source":  "BoatStoolChests"
+                    }
+                ]
+}
