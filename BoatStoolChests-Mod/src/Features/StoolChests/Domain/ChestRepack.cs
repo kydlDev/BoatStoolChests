@@ -11,8 +11,9 @@ namespace BoatStoolChests.Features.StoolChests.Domain;
 /// </summary>
 public readonly struct RepackItem
 {
-    public RepackItem(string prefab, int stack, int quality, int variant, int maxStack)
+    public RepackItem(string prefab, int stack, int quality, int variant, int maxStack, string data = "")
     {
+        Data = data;
         Prefab = prefab;
         Stack = stack;
         Quality = quality;
@@ -30,6 +31,9 @@ public readonly struct RepackItem
     public int Quality { get; }
     public int Variant { get; }
     public int MaxStack { get; }
+
+    /// Everything else that makes two stacks different (world level, durability, crafter, mod data).
+    public string Data { get; }
 }
 
 /// <summary>A stack after the repack: which input stack it continues, its new size and its new cell.</summary>
@@ -54,9 +58,9 @@ public readonly struct RepackPlace
 }
 
 /// <summary>
-///     Decision D-010: when a chest is closed, stacks of the same item (same quality and variant) are merged until
-///     every stack is full except the last one, unstackable items are never merged, and everything moves to the top
-///     left in reading order. The input is in reading order (row by row). Pure: no Unity / Valheim types.
+///     Decision D-010: when a chest is closed, stacks of the same item (same quality, variant and item data) are merged
+///     until every stack is full except the last one, unstackable items are never merged, and everything moves to the
+///     top left in reading order. The input is in reading order (row by row). Pure: no Unity / Valheim types.
 /// </summary>
 internal static class ChestRepack
 {
@@ -122,7 +126,8 @@ internal static class ChestRepack
 
     private static bool SameKind(RepackItem a, RepackItem b)
     {
-        bool same = a.Prefab == b.Prefab && a.Quality == b.Quality && a.Variant == b.Variant;
+        bool same = a.Prefab == b.Prefab && a.Quality == b.Quality && a.Variant == b.Variant &&
+                    a.Data == b.Data;
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"ChestRepack.SameKind({a.Prefab}, {b.Prefab}): returns {same}");

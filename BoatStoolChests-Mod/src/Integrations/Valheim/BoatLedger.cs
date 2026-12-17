@@ -26,6 +26,7 @@ internal static class BoatLedger
     {
         int forgotten = ShownHash.Count;
         ShownHash.Clear();
+        ChestTidier.ResetForWorld();
         ModLog.Verbose($"BoatLedger.ResetForWorld: {forgotten} ships forgotten");
     }
 
@@ -35,6 +36,7 @@ internal static class BoatLedger
         if (!ShownHash.ContainsKey(ship.m_uid))
         {
             ShownHash[ship.m_uid] = Hash(ship.GetByteArray(ZDOVars.s_items));
+            BoatHistory.Restore(ship);
             EnsureKnown(ship);
         }
 
@@ -55,6 +57,7 @@ internal static class BoatLedger
                 continue;
             }
 
+            ChestTidier.Watch(ship);
             int hash = Hash(ship.GetByteArray(ZDOVars.s_items));
             if (hash != ShownHash[id])
             {

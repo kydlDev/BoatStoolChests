@@ -29,8 +29,15 @@ internal static class JournalFile
     /// not go unnoticed) or when it cannot be read (the file is left untouched).
     internal static List<JournalChest> Load()
     {
+        List<JournalChest> current = Load(FilePath);
+        ModLog.Verbose($"JournalFile.Load: current journal, returns {current.Count} chests");
+        return current;
+    }
+
+    /// The chests of one journal file (the journal itself or a snapshot of it).
+    internal static List<JournalChest> Load(string path)
+    {
         var chests = new List<JournalChest>();
-        string path = FilePath;
         if (!File.Exists(path))
         {
             ModLog.Warn(

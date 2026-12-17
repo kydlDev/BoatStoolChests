@@ -1,0 +1,31 @@
+{
+  "name": "tidy-close",
+  "description": "D-010: a chest is tidied when it is closed, never while it is open [Karve]",
+  "timeout": 90,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "flow-tidy-close",
+      "args": {
+        "prefab": "Karve"
+      }
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "BoatStoolChests"
+    }
+  ]
+}

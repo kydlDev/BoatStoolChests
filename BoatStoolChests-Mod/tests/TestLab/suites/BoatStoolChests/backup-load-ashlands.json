@@ -1,0 +1,31 @@
+{
+  "name": "backup-load-ashlands",
+  "description": "D-032: after an older world save is loaded no chest counts as having lost items [Ashlands longship]",
+  "timeout": 90,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "flow-backup-load",
+      "args": {
+        "prefab": "VikingShip_Ashlands"
+      }
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "BoatStoolChests"
+    }
+  ]
+}

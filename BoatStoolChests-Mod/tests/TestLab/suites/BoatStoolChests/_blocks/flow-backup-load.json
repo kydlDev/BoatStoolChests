@@ -1,0 +1,75 @@
+{
+  "steps": [
+    {
+      "do": "use",
+      "block": "boatFilledLand",
+      "args": {
+        "prefab": "{{prefab}}"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.history.save",
+      "expect": "saved",
+      "label": "the world is saved"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.history.keep",
+      "args": {
+        "ship": "ship",
+        "slot": 1
+      },
+      "expect": "kept"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.tidy.seed",
+      "args": {
+        "ship": "ship",
+        "slot": 1
+      },
+      "expect": "seeded",
+      "label": "items are added after the save"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.history.rollback",
+      "args": {
+        "ship": "ship",
+        "slot": 1
+      },
+      "expect": "rolled back",
+      "label": "the older world is loaded"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.history.glitched",
+      "args": {
+        "ship": "ship"
+      },
+      "expect": "glitched 1",
+      "label": "precondition: without the snapshot the chest looks robbed"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.history.reload",
+      "args": {
+        "ship": "ship"
+      },
+      "expect": "reloaded"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.history.glitched",
+      "args": {
+        "ship": "ship"
+      },
+      "expect": "glitched 0",
+      "label": "the loaded world has its own journal: nothing is lost"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ]
+}

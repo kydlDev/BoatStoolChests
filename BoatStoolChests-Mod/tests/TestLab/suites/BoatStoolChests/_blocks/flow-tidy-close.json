@@ -1,0 +1,142 @@
+{
+  "steps": [
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.window.reset",
+      "expect": "reset"
+    },
+    {
+      "do": "use",
+      "block": "boatFilledLand",
+      "args": {
+        "prefab": "{{prefab}}"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.tidy.seed",
+      "args": {
+        "ship": "ship",
+        "slot": 1
+      },
+      "expect": "seeded"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.tidy.cells",
+      "args": {
+        "ship": "ship",
+        "slot": 1
+      },
+      "expect": "Stone 3@0,1 Wood 20@2,1 Wood 30@4,1",
+      "label": "precondition: the stool chest is untidy"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.window.peer.open",
+      "args": {
+        "peer": 901,
+        "ship": "ship",
+        "view": 1
+      },
+      "contains": "shown view 1"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.tidy.cells",
+      "args": {
+        "ship": "ship",
+        "slot": 1
+      },
+      "expect": "Stone 3@0,1 Wood 20@2,1 Wood 30@4,1",
+      "label": "a held chest is left as it is"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.window.peer.close",
+      "args": {
+        "peer": 901,
+        "ship": "ship"
+      },
+      "expect": "closed"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.tidy.cells",
+      "args": {
+        "ship": "ship",
+        "slot": 1
+      },
+      "regex": "^Stone 3@0,0 Wood 50@1,0$",
+      "label": "closing the stool window tidies that chest"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.window.peer.reset",
+      "expect": "peers gone"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.tidy.seed",
+      "args": {
+        "ship": "ship",
+        "slot": 0
+      },
+      "expect": "seeded"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.openLocal",
+      "args": {
+        "ship": "ship"
+      },
+      "expect": "opened",
+      "label": "the boat chest is opened the vanilla way"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.window.containerOpen",
+      "contains": "container open True"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.tidy.cells",
+      "args": {
+        "ship": "ship",
+        "slot": 0
+      },
+      "expect": "Stone 3@0,1 Wood 20@2,1 Wood 30@4,1",
+      "label": "an open boat chest is left as it is"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.close",
+      "expect": "closed"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.tidy.cells",
+      "args": {
+        "ship": "ship",
+        "slot": 0
+      },
+      "regex": "^Stone 3@0,0 Wood 50@1,0$",
+      "label": "closing the boat chest tidies it"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ]
+}

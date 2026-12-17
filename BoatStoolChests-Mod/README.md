@@ -14,12 +14,13 @@ overview that shows every chest of the boat as one inventory. **In development, 
 - **Works at any speed**, also while the boat sails at full speed.
 - **Nothing is lost.** The items are stored with the boat, so they survive zone unloading, logging out and server
   restarts. A journal of every chest is kept in `BepInEx/cache/BoatStoolChests/journal.csv` (the mod never deletes it).
+- **World backups:** with every world save the mod keeps a timestamped copy of the journal (the last 20, in
+  `BepInEx/cache/BoatStoolChests/snapshots`) and uses the matching one when an older save is loaded.
 - **Boat breaks:** all items of its chests drop into floating cargo crates.
-- **Tidy on close:** when you close a chest the contents are re-packed: partial stacks of the same item are merged and
-  the items move to the top left.
-- **Console players** (and players without the mod) see only the vanilla boat chest. When it is closed on the server
-  the whole set is re-packed: the boat chest is filled first and the rest goes into the stool chests in order, so
-  console players use the extra space without seeing it.
+- **Tidy on close:** when you close a chest, partial stacks of the same item are merged and the items move to the top
+  left. Each chest is tidied on its own, and stacks that differ (quality, crafter, item data) stay apart.
+- **Console players** (and players without the mod) reach the stool chests through the boat chest (see Multiplayer).
+  Every chest keeps its own items; the mast view shows all of them.
 
 ## Admin: restore lost items
 The F6 menu has a **Chests** page: the boat you are on and how full each chest is. Server admins see **Restore lost items** there only when a hidden stool chest lost items by a glitch. Items a player took out (through a chest or a crafting mod like AzuCraftyBoxes) are never given back, so the button cannot duplicate items.

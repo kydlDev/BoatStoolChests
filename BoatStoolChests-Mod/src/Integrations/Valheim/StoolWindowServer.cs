@@ -222,8 +222,32 @@ internal static class StoolWindowServer
     {
         List<int> freed = Locks.ReleaseShip(shipId.ToString(), peer);
         Viewers.Remove(peer);
+        TidyFreed(shipId, freed);
         Rebalance(shipId);
         ModLog.Verbose($"StoolWindowServer.Close: peer {peer}, ship {shipId}, {freed.Count} chests freed");
+    }
+
+    /// True while a player has the mast overview of the ship open (nothing is tidied then, D-010).
+    internal static bool HasOverview(ZDOID shipId)
+    {
+        bool open = Viewers.Values.Any(v => v.Ship == shipId && v.View == LockBook.MastView);
+        ModLog.Every($"StoolWindowServer.HasOverview.{shipId}", RuleLog.DetailSeconds,
+            $"StoolWindowServer.HasOverview: ship {shipId}, returns {open}");
+        return open;
+    }
+
+    /// D-010: the chests just freed are tidied, unless an overview of the boat is still open (it takes them over).
+    private static void TidyFreed(ZDOID shipId, List<int> freed)
+    {
+        ZDO ship = ZDOMan.instance != null ? ZDOMan.instance.GetZDO(shipId) : null;
+        ShipLayout layout = ship != null ? VanillaChestViews.LayoutOf(ship) : null;
+        int tidied = 0;
+        if (layout != null && !HasOverview(shipId))
+        {
+            tidied = freed.Count(slot => !Busy(ship, slot) && ChestTidier.Tidy(ship, layout, slot));
+        }
+
+        ModLog.Verbose($"StoolWindowServer.TidyFreed: ship {shipId}, {freed.Count} freed, returns {tidied} tidied");
     }
 
     /// Twice a second: chests held by players who left are freed, and overviews take over what is free now.
@@ -232,11 +256,12 @@ internal static class StoolWindowServer
         if (Locks.HasAny || Viewers.Count > 0)
         {
             HashSet<long> alive = new(connected.Concat(Pretended));
-            Locks.ReleaseGone(alive);
             foreach (long gone in Viewers.Keys.Where(p => !alive.Contains(p)).ToList())
             {
-                Viewers.Remove(gone);
+                Close(gone, Viewers[gone].Ship);
             }
+
+            Locks.ReleaseGone(alive);
 
             foreach (ZDOID ship in Viewers.Values.Select(v => v.Ship).Distinct().ToList())
             {

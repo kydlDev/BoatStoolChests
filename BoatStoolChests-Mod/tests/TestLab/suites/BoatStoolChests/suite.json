@@ -22,6 +22,8 @@
     "probe-boat-chest", "probe-crate-follow", "probe-seat", "s1-local", "s1-peer", "s1-seat", "s1-remember", "vault-break", "crate-lands", "crate-sea", "admin-restore", "admin-no-dupe", "chests-page-shot", "chests-page-negative", "f6-shots", "probe-reach", "probe-local-window", "probe-sea-map",
     "s1-local-longship", "s1-local-ashlands", "s1-seat-longship", "s1-seat-ashlands", "s1-remember-longship", "s1-remember-ashlands", "vault-break-longship", "vault-break-ashlands", "crate-lands-longship", "crate-lands-ashlands", "crate-sea-longship", "crate-sea-ashlands", "admin-restore-longship", "admin-restore-ashlands", "admin-no-dupe-longship", "admin-no-dupe-ashlands", "boat-id-longship", "boat-id-ashlands", "boat-layout-karve", "sail-stool-chest-karve", "boat-layout-longship", "sail-stool-chest-longship", "boat-layout-ashlands", "sail-stool-chest-ashlands",
     "vault-nine-ashlands", "vault-nine-longship", "vault-nine",
-    "window-overview", "window-overview-longship", "window-overview-ashlands", "window-busy", "window-busy-longship", "window-busy-ashlands", "window-push", "window-push-longship", "window-push-ashlands", "window-lock", "window-lock-longship", "window-lock-ashlands", "window-stool", "window-stool-longship", "window-stool-ashlands", "window-keys", "window-keys-longship", "window-keys-ashlands"
+    "window-overview", "window-overview-longship", "window-overview-ashlands", "window-busy", "window-busy-longship", "window-busy-ashlands", "window-push", "window-push-longship", "window-push-ashlands", "window-lock", "window-lock-longship", "window-lock-ashlands", "window-stool", "window-stool-longship", "window-stool-ashlands", "window-keys", "window-keys-longship", "window-keys-ashlands",
+    "tidy-close", "tidy-close-longship", "tidy-close-ashlands",
+    "backup-load", "backup-load-longship", "backup-load-ashlands"
   ]
 }

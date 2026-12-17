@@ -9,6 +9,14 @@ namespace BoatStoolChests.Tests.Unit;
 [TestFixture]
 public class ChestRepackTests
 {
+    [Test]
+    public void StacksWithDifferentData_AreNotMerged()
+    {
+        RepackItem[] items = new[]
+            { new RepackItem("Wood", 10, 1, 0, 50, "a"), new RepackItem("Wood", 5, 1, 0, 50, "b") };
+        Assert.That(ChestRepack.Plan(items, 5, 2).Select(p => p.Stack), Is.EqualTo(new[] { 10, 5 }));
+    }
+
     private static RepackItem Wood(int stack)
     {
         return new RepackItem("Wood", stack, 1, 0, 50);

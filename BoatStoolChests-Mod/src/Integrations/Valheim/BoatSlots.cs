@@ -57,9 +57,18 @@ internal static class BoatSlots
     internal static RepackItem ToRepack(ItemDrop.ItemData item)
     {
         var repack = new RepackItem(item.m_dropPrefab != null ? item.m_dropPrefab.name : item.m_shared.m_name,
-            item.m_stack, item.m_quality, item.m_variant, item.m_shared.m_maxStackSize);
+            item.m_stack, item.m_quality, item.m_variant, item.m_shared.m_maxStackSize, DataKey(item));
         ModLog.Verbose($"BoatSlots.ToRepack: {item.m_shared.m_name}, returns stack {repack.Stack}");
         return repack;
+    }
+
+    /// What vanilla and mods keep per stack besides kind and count: stacks that differ here never merge (D-010).
+    private static string DataKey(ItemDrop.ItemData item)
+    {
+        string custom = string.Join(";", item.m_customData.OrderBy(p => p.Key).Select(p => $"{p.Key}={p.Value}"));
+        string data = $"{item.m_worldLevel}|{item.m_durability:0.##}|{item.m_crafterID}|{item.m_crafterName}|{custom}";
+        ModLog.Verbose($"BoatSlots.DataKey: {item.m_shared.m_name}, returns {data}");
+        return data;
     }
 
     /// Lays the items into the slots (boat chest first, then the stools) and returns one saved inventory per slot.
