@@ -9,6 +9,13 @@
     { "guid": "com.kydldev.BoatStoolChests", "section": "General", "key": "Enable Mod", "value": "true" },
     { "guid": "com.kydldev.BoatStoolChests", "section": "DebugLog", "key": "Enable", "value": "true" },
     { "guid": "server_devcommands", "section": "1. General", "key": "Access private chests", "value": "false" },
+    { "guid": "Azumatt.AzuContainerSizes", "section": "3 - Ships", "key": "Karve Rows", "value": "2" },
+    { "guid": "Azumatt.AzuContainerSizes", "section": "3 - Ships", "key": "Karve Columns", "value": "2" },
+    { "guid": "Azumatt.AzuContainerSizes", "section": "3 - Ships", "key": "Longboat Rows", "value": "3" },
+    { "guid": "Azumatt.AzuContainerSizes", "section": "3 - Ships", "key": "Longboat Columns", "value": "6" },
+    { "guid": "Azumatt.AzuContainerSizes", "section": "3 - Ships", "key": "Custom Ship List", "value": "VikingShip_Ashlands" },
+    { "guid": "Azumatt.AzuContainerSizes", "section": "3 - Ships", "key": "Custom Ship Container Rows & Columns", "value": "4:8" },
+    { "guid": "com.kydldev.BoatStoolChests", "section": "General", "key": "Enable Stool Chest Crafting", "value": "false" },
     { "guid": "Azumatt.AzuCraftyBoxes", "section": "2 - CraftyBoxes", "key": "Container Range", "value": "50" }
   ],
   "setup": { "timeOfDay": 0.5, "freezeTime": 1, "god": 1, "hideUnlockPopups": 1 },
@@ -26,6 +33,7 @@
     "window-overview", "window-overview-longship", "window-overview-ashlands", "window-busy", "window-busy-longship", "window-busy-ashlands", "window-push", "window-push-longship", "window-push-ashlands", "window-lock", "window-lock-longship", "window-lock-ashlands", "window-stool", "window-stool-longship", "window-stool-ashlands", "window-keys", "window-keys-longship", "window-keys-ashlands",
     "tidy-close", "tidy-close-longship", "tidy-close-ashlands",
     "backup-load", "backup-load-longship", "backup-load-ashlands",
-    "probe-craft", "probe-craft-longship", "probe-craft-ashlands"
+    "probe-craft", "probe-craft-longship", "probe-craft-ashlands",
+    "resize", "resize-longship", "resize-ashlands"
   ]
 }

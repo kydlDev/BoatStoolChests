@@ -1,0 +1,31 @@
+{
+  "name": "resize",
+  "description": "A boat chest AzuContainerSizes made bigger: sizes followed, nothing lost [Karve]",
+  "timeout": 150,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "flow-resize",
+      "args": {
+        "prefab": "Karve"
+      }
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "BoatStoolChests"
+    }
+  ]
+}

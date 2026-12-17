@@ -258,9 +258,22 @@ internal static class VanillaChestViews
         {
             GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefabHash) : null;
             layout = prefab != null && BoatIdentity.SupportedBoatNames.Contains(prefab.name)
-                ? ShipLayout.From(prefab)
+                ? ShipLayout.From(prefab, StoolChestSize.ReadBoatChest(prefab))
                 : null;
             Layouts[prefabHash] = layout;
+        }
+
+        // a mod may enlarge the chest of the boat in the world only: the built chest wins over the prefab
+        ZNetView live = layout != null && ZNetScene.instance != null ? ZNetScene.instance.FindInstance(ship) : null;
+        if (live != null)
+        {
+            Vector2i size = StoolChestSize.ReadBoatChest(live.gameObject);
+            if (size.x > 0 && (size.x != layout.Sizes[0].Width || size.y != layout.Sizes[0].Height))
+            {
+                layout = ShipLayout.From(ZNetScene.instance.GetPrefab(prefabHash), size);
+                Layouts[prefabHash] = layout;
+                ModLog.State("boat chest size", "prefab", $"{size.x}x{size.y}", $"ship {ship.m_uid}");
+            }
         }
 
         ModLog.Verbose(
@@ -292,9 +305,8 @@ internal sealed class ShipLayout
     internal List<int> SitHashes { get; }
 
     /// Reads the layout from the boat prefab.
-    internal static ShipLayout From(GameObject prefab)
+    internal static ShipLayout From(GameObject prefab, Vector2i boat)
     {
-        Vector2i boat = StoolChestSize.ReadBoatChest(prefab);
         List<Chair> stools = BoatIdentity.GetStools(prefab);
         var sizes = new List<SlotSize> { new(boat.x, boat.y) };
         sizes.AddRange(stools.Select(_ => new SlotSize(ChestSize.Width(boat.x), ChestSize.Height(boat.y))));

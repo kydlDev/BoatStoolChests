@@ -18,7 +18,12 @@ internal static class StoolChestSize
     internal static Vector2i ReadBoatChest(GameObject ship)
     {
         Container boatChest = ship != null ? FindBoatChest(ship) : null;
-        Vector2i size = boatChest != null ? new Vector2i(boatChest.m_width, boatChest.m_height) : new Vector2i(0, 0);
+        // some mods change the chest's fields, others only its inventory: the bigger of the two counts
+        Inventory inventory = boatChest != null ? boatChest.GetInventory() : null;
+        Vector2i size = boatChest != null
+            ? new Vector2i(Mathf.Max(boatChest.m_width, inventory?.GetWidth() ?? 0),
+                Mathf.Max(boatChest.m_height, inventory?.GetHeight() ?? 0))
+            : new Vector2i(0, 0);
         ModLog.Verbose($"StoolChestSize.ReadBoatChest: ship={(ship != null ? ship.name : "<none>")}, returns {size}");
         return size;
     }

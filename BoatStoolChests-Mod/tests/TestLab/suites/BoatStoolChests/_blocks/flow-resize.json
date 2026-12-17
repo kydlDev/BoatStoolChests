@@ -1,0 +1,151 @@
+{
+  "steps": [
+    {
+      "do": "setConfig",
+      "guid": "Azumatt.AzuContainerSizes",
+      "section": "3 - Ships",
+      "key": "Karve Rows",
+      "value": "30"
+    },
+    {
+      "do": "setConfig",
+      "guid": "Azumatt.AzuContainerSizes",
+      "section": "3 - Ships",
+      "key": "Karve Columns",
+      "value": "8"
+    },
+    {
+      "do": "setConfig",
+      "guid": "Azumatt.AzuContainerSizes",
+      "section": "3 - Ships",
+      "key": "Longboat Rows",
+      "value": "30"
+    },
+    {
+      "do": "setConfig",
+      "guid": "Azumatt.AzuContainerSizes",
+      "section": "3 - Ships",
+      "key": "Longboat Columns",
+      "value": "8"
+    },
+    {
+      "do": "setConfig",
+      "guid": "Azumatt.AzuContainerSizes",
+      "section": "3 - Ships",
+      "key": "Custom Ship List",
+      "value": "VikingShip_Ashlands"
+    },
+    {
+      "do": "setConfig",
+      "guid": "Azumatt.AzuContainerSizes",
+      "section": "3 - Ships",
+      "key": "Custom Ship Container Rows & Columns",
+      "value": "8:15"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.window.reset",
+      "expect": "reset"
+    },
+    {
+      "do": "use",
+      "block": "boatStart",
+      "args": {
+        "prefab": "{{prefab}}"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.size.report",
+      "args": {
+        "ship": "ship"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.size.putLast",
+      "args": {
+        "ship": "ship",
+        "prefab": "Wood",
+        "count": 7
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.craft.count",
+      "args": {
+        "ship": "ship",
+        "prefab": "Wood"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.window.interact",
+      "args": {
+        "ship": "ship",
+        "kind": "stool",
+        "index": 0
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.local.close"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.craft.count",
+      "args": {
+        "ship": "ship",
+        "prefab": "Wood"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.window.interact",
+      "args": {
+        "ship": "ship",
+        "kind": "mast",
+        "index": 0
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.local.close"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.craft.count",
+      "args": {
+        "ship": "ship",
+        "prefab": "Wood"
+      }
+    },
+    {
+      "do": "cleanArena"
+    }
+  ]
+}

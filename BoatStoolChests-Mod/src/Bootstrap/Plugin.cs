@@ -27,6 +27,8 @@ namespace BoatStoolChests.Bootstrap;
 // older one). The version here = the KydlCore version in manifest.json (a test checks it). Raise both together when the
 // mod needs a newer KydlCore.
 [BepInDependency("com.kydldev.KydlCore", "1.3.0")]
+// optional: loaded first when present, so the stool chest crafting setting can be offered (D-033)
+[BepInDependency("Azumatt.AzuCraftyBoxes", BepInDependency.DependencyFlags.SoftDependency)]
 // Network compatibility (exact version on every player) comes from KydlCore's ServerSync, see ModSync.cs.
 public sealed class Plugin : BaseUnityPlugin, IDisposable
 {
@@ -73,6 +75,13 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
             OnSettingChanged; // a player's config change switches features at once (PROJECT_RULES 17)
         ModLog.Verbose("Plugin: Awake finished (architecture " + Architecture.Tag +
                        ", Harmony patches applied, installer " + (installed ? "ok" : "had failures") + ")");
+    }
+
+    /// Every plugin is loaded and has patched: settings that depend on other mods are bound now.
+    private void Start()
+    {
+        bool offered = ModSettings.BindStoolCrafting(Config);
+        ModLog.Verbose($"Plugin.Start: stool chest crafting offered {offered}");
     }
 
     private void Update()

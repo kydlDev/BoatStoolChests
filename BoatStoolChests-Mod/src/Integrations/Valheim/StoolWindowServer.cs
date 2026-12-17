@@ -217,6 +217,14 @@ internal static class StoolWindowServer
         ModLog.Verbose($"StoolWindowServer.Write: ship {ship.m_uid}, slot {slot}, shown {shown}");
     }
 
+    /// Server code changed a chest: stored, and whoever has it open gets the new content.
+    internal static void Store(ZDO ship, ShipLayout layout, int slot, byte[] items)
+    {
+        Write(ship, layout, slot, items);
+        PushToHolders(ship, layout, slot, LockBook.NoHolder);
+        ModLog.Verbose($"StoolWindowServer.Store: ship {ship.m_uid}, slot {slot}");
+    }
+
     /// The player closed the window: everything they held on the boat is free again.
     internal static void Close(long peer, ZDOID shipId)
     {

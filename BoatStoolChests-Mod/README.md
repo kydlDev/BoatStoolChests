@@ -35,6 +35,7 @@ The F6 menu has a **Chests** page: the boat you are on and how full each chest i
 | Section | Setting | Default | What it does |
 |---------|---------|---------|--------------|
 | General | Enable Mod | true | Switches the whole mod on / off while playing |
+| General | Enable Stool Chest Crafting | false | Only with a mod that crafts from chests: it also takes from the stool chests |
 | DebugLog | Enable | false | Detailed lines in the BepInEx log for bug reports |
 
 Edits to the file are picked up while the game runs.

@@ -9,11 +9,9 @@ namespace BoatStoolChests.Configuration;
 
 /// <summary>
 ///     Network compatibility and the server's say over its settings, through KydlCore 1.2.0's KyNetwork (ServerSync
-///     inside KydlCore). EveryoneMustHave: every player on a server needs this mod in exactly this version (the old
-///     EveryoneMustHaveMod + Patch);
-///     a client-only mod uses KyNetworkLevel.ClientOnly (a player with it still joins servers without it; equal
-///     versions when both have it). A shared setting is locked for players who are not server admins; the server's
-///     value is used.
+///     inside KydlCore). ClientOnly: a player without this mod joins a server that has it, because the stool chests
+///     also work through the boat chest (D-022); when both sides have the mod their versions must be equal. A shared
+///     setting is locked for players who are not server admins; the server's value is used.
 /// </summary>
 internal static class ModSync
 {
@@ -21,7 +19,7 @@ internal static class ModSync
     ///     The mod's ServerSync instance (made by KydlCore on first use, which is in ModSettings.Bind / Plugin.Awake).
     /// </summary>
     internal static readonly ConfigSync Sync = KyNetwork.Register(Plugin.ModGuid, Plugin.ModName, Plugin.ModVersion,
-        KyNetworkLevel.EveryoneMustHave);
+        KyNetworkLevel.ClientOnly);
 
     /// <summary>Starts the version check (the first use of this class does it). Called once in Plugin.Awake.</summary>
     internal static void Start()

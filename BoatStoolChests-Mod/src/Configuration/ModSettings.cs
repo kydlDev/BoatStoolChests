@@ -4,7 +4,10 @@ using System.Collections;
 using System.Reflection;
 using BepInEx.Configuration;
 using BoatStoolChests.Core;
+using BoatStoolChests.Integrations.Valheim;
 using KydlCore.Common;
+using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace BoatStoolChests.Configuration;
 
@@ -31,6 +34,11 @@ internal static class ModSettings
     // (PROJECT_RULES 11), only when the mod has several of them, e.g.:
     //   public static ConfigEntry<bool> ColoursEnable; // bound in General as "Enable Colours" with the value of the
     //   old Colours Enable entry; on only when On && ColoursEnable.Value
+    /// [General] Enable Stool Chest Crafting: only bound when a mod crafts from chests (null otherwise).
+    internal static ConfigEntry<bool> StoolCrafting { get; private set; }
+
+    internal static bool StoolCraftingOn => On && StoolCrafting != null && StoolCrafting.Value;
+
     // [DebugLog]
     internal static ConfigEntry<bool> DebugLog { get; private set; }
 
@@ -133,5 +141,22 @@ internal static class ModSettings
                                                               : ", the mod is inert (no effects)"));
         ModLog.Verbose("Config: bound (Enable Mod " + EnableMod.Value + ", debug log " + DebugLog.Value + ")");
         return EnableMod != null && DebugLog != null;
+    }
+
+    /// Called once every plugin is loaded: offers the setting when some mod crafts from chests.
+    internal static bool BindStoolCrafting(ConfigFile c)
+    {
+        // a dedicated server may lack the crafting mod its players have: its admin still decides
+        bool dedicated = SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null;
+        if (StoolCrafting == null && (dedicated || ChestCraftMods.Present()))
+        {
+            StoolCrafting = ModSync.Share(c.Bind("General", "Enable Stool Chest Crafting", false,
+                "Mods that craft and build from chests also take from the stool chests of boats near you. Chests " +
+                "another player has open are left out."));
+        }
+
+        bool bound = StoolCrafting != null;
+        ModLog.Verbose($"ModSettings.BindStoolCrafting: returns {bound}");
+        return bound;
     }
 }

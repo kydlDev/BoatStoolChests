@@ -13,9 +13,9 @@ public class ChestSizeTests
     [TestCase(5, 5)]
     [TestCase(6, 6)] // Longship
     [TestCase(8, 8)] // Ashlands longship
-    [TestCase(9, 9)] // a mod made the boat chest wider: the stool chests follow
-    [TestCase(40, 40)]
-    public void Width_IsTheBoatChestWidthButAtLeastFive(int boat, int expected)
+    [TestCase(9, 8)] // a mod made the boat chest wider: at most 8 columns
+    [TestCase(15, 8)]
+    public void Width_IsTheBoatChestWidthFromFiveToEight(int boat, int expected)
     {
         Assert.That(ChestSize.Width(boat), Is.EqualTo(expected));
     }

@@ -3,3 +3,8 @@
 ## 1.0.0
 - First version: one chest per stool on the Karve, Longship and Ashlands longship, Shift+E to open it, a mast overview called Boat inventory (all chests), a lock per stool chest, console players served through the boat chest, cargo crates when the boat breaks, a journal of every chest (with the world id) and an admin restore button.
 - Stool chests are at least 5x2 and copy the size of the boat chest when a mod makes it bigger.
+- A chest is tidied when you close it.
+- A journal snapshot per world save, so a loaded world backup is not mistaken for lost items.
+- With a mod that crafts from chests: an option (off by default) to use the stool chests too.
+- Boat chests another mod enlarged are followed; stool chests have at most 8 columns.
+- Players without the mod can join a server that has it.

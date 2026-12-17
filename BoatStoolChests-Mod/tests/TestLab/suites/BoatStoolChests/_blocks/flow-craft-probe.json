@@ -1,6 +1,13 @@
 {
   "steps": [
     {
+      "do": "setConfig",
+      "guid": "com.kydldev.BoatStoolChests",
+      "section": "General",
+      "key": "Enable Stool Chest Crafting",
+      "value": "true"
+    },
+    {
       "do": "hook",
       "name": "BoatStoolChests.window.reset",
       "expect": "reset"

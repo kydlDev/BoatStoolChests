@@ -2,8 +2,6 @@
 // over a container that is never sent to the network.
 
 using System;
-using System.Collections.Generic;
-using HarmonyLib;
 using KydlCore.Common;
 using UnityEngine;
 using Object = UnityEngine.Object;
@@ -20,7 +18,6 @@ namespace BoatStoolChests.Integrations.Valheim;
 internal static class LocalChestWindow
 {
     private static GameObject _host;
-    private static uint _next;
 
     /// The open window's container (null when none is open).
     internal static Container Chest { get; private set; }
@@ -41,42 +38,8 @@ internal static class LocalChestWindow
         bool shown = false;
         if (Player.m_localPlayer != null && InventoryGui.instance != null && ZDOMan.instance != null)
         {
-            ZDO zdo = ZDOPool.Create();
-            zdo.m_uid = new ZDOID(ZDOMan.GetSessionID(), uint.MaxValue - ++_next);
-            zdo.SetPrefab("piece_chest_wood".GetStableHashCode());
-            AccessTools.Property(typeof(ZDO), "Owner").SetValue(zdo, true);
-            zdo.Set(ZDOVars.s_items, items ?? new byte[0]);
-
-            _host = new GameObject("BoatStoolChests.LocalChest");
-            _host.SetActive(false);
-            _host.transform.position = Player.m_localPlayer.transform.position;
-            ZNetView view = _host.AddComponent<ZNetView>();
-            view.m_persistent = false;
-            Chest = _host.AddComponent<Container>();
-            Chest.m_name = name;
-            Chest.m_width = width;
-            Chest.m_height = height;
+            (_host, Chest) = LocalContainers.Create("BoatStoolChests.LocalChest", name, width, height, items);
             _host.AddComponent<LocalChestFollower>();
-
-            ZNetView.m_initZDO = zdo;
-            ZNetView.StartGhostInit();
-            try
-            {
-                _host.SetActive(true);
-            }
-            finally
-            {
-                ZNetView.FinishGhostInit();
-                ZNetView.m_initZDO = null;
-            }
-
-            // ghost init does not keep it out of ZNetScene for every path: take it off the networked list, or the next
-            // ZNetScene.RemoveObjects pass destroys it (its ZDO is in no sector the scene keeps)
-            var instances =
-                (Dictionary<ZDO, ZNetView>)AccessTools.Field(typeof(ZNetScene), "m_instances")
-                    .GetValue(ZNetScene.instance);
-            bool listed = instances.Remove(zdo);
-            ModLog.Verbose($"LocalChestWindow.Open: removed from ZNetScene instances {listed}");
 
             Inventory inventory = Chest.GetInventory();
             if (inventory != null)

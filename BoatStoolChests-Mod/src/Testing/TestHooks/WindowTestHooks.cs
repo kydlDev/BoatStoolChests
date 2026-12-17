@@ -237,12 +237,15 @@ internal static class WindowTestHooks
         ZDO zdo = ship != null ? ship.GetComponent<ZNetView>()?.GetZDO() : null;
         if (zdo != null)
         {
-            var inventory = new Inventory("peer", null, 8, 8);
+            // one row below the chest, whatever size a mod gave it
+            ShipLayout layout = VanillaChestViews.LayoutOf(zdo);
+            int rows = layout.Sizes[slot == zdo.GetInt(BoatSlots.ShownHash) ? 0 : slot].Height;
+            var inventory = new Inventory("peer", null, 8, rows + 1);
             GameObject coal = ZNetScene.instance.GetPrefab("Coal");
             ItemDrop.ItemData item = coal.GetComponent<ItemDrop>().m_itemData.Clone();
             item.m_dropPrefab = coal;
             item.m_stack = 3;
-            inventory.AddItem(item, new Vector2i(0, 7));
+            inventory.AddItem(item, new Vector2i(0, rows));
             var package = new ZPackage();
             inventory.Save(package);
             result = $"saved {StoolWindowServer.Save(peer, zdo.m_uid, slot, package.GetArray())}";

@@ -1,4 +1,5 @@
-{ "steps": [
+{
+  "steps": [
     {
       "do": "hook",
       "name": "BoatStoolChests.s1.unforce",
@@ -29,6 +30,16 @@
       "seconds": 3
     },
     {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "BoatStoolChests.sea.zoneReady",
+        "expect": "zone ready"
+      },
+      "timeout": 90,
+      "label": "the area at sea is loaded"
+    },
+    {
       "do": "spawn",
       "prefab": "{{prefab}}",
       "dz": 8,
@@ -36,8 +47,26 @@
       "as": "ship"
     },
     {
+      "do": "hook",
+      "name": "BoatStoolChests.sea.lower",
+      "args": {
+        "ship": "ship"
+      },
+      "expect": "lowered",
+      "label": "upright on the water right after the spawn"
+    },
+    {
       "do": "wait",
-      "seconds": 3
+      "until": {
+        "check": "hook",
+        "name": "BoatStoolChests.sea.afloat",
+        "args": {
+          "ship": "ship"
+        },
+        "contains": "afloat y"
+      },
+      "timeout": 40,
+      "label": "the hull floats upright and settled"
     },
     {
       "do": "hook",
@@ -46,6 +75,10 @@
         "ship": "ship"
       },
       "expect": "filled"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
     },
     {
       "do": "hook",
@@ -88,4 +121,5 @@
     {
       "do": "cleanArena"
     }
-  ] }
+  ]
+}

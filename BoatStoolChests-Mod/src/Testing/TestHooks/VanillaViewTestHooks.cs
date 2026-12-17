@@ -68,7 +68,12 @@ internal static class VanillaViewTestHooks
         {
             if (!Player.m_localPlayer.IsAttached())
             {
-                Player.m_localPlayer.transform.position = chest.transform.position + Vector3.up * 0.5f;
+                Vector3 at = chest.transform.position + Vector3.up * 0.5f;
+                Player.m_localPlayer.transform.position = at;
+                // the body too, or the next physics step puts the player back and the chest window closes
+                Rigidbody body = Player.m_localPlayer.GetComponent<Rigidbody>();
+                body.position = at;
+                body.linearVelocity = Vector3.zero;
             }
 
             chest.Interact(Player.m_localPlayer, false, false);

@@ -42,6 +42,8 @@ internal sealed class StoolChestsFeature : IFeature
         _host = new GameObject("BoatStoolChests.SeatWatcher");
         Object.DontDestroyOnLoad(_host);
         _host.AddComponent<SeatWatcher>();
+        CraftChestServer.Register();
+        _host.AddComponent<CraftChestProxies>();
         BoatAdmin.Register();
         StoolWindowServer.Register();
         StoolWindowClient.Register();

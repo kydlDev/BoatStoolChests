@@ -111,8 +111,7 @@ internal static class SeaTestHooks
         return result;
     }
 
-    /// Puts the ship 6 m in front of the player, 3 m above the water, at rest (never more than 5 m up): "lowered 3.0
-    /// m".
+    /// Puts the ship 6 m in front of the player, upright, at rest, half a metre above the water: "lowered".
     [TestHook("BoatStoolChests.sea.lower")]
     private static string Lower(GameObject ship)
     {
@@ -121,33 +120,62 @@ internal static class SeaTestHooks
         string result = "FAIL: no ship or player";
         if (player != null && body != null && ZoneSystem.instance != null)
         {
-            float water = ZoneSystem.instance.m_waterLevel;
             Vector3 at = player.transform.position + player.transform.forward * 6f;
-            at.y = water + 3f;
-            ship.transform.position = at;
+            at.y = ZoneSystem.instance.m_waterLevel + 0.5f;
+            var upright = Quaternion.Euler(0f, ship.transform.eulerAngles.y, 0f);
+            ship.transform.SetPositionAndRotation(at, upright);
             body.position = at;
+            body.rotation = upright;
             body.linearVelocity = Vector3.zero;
             body.angularVelocity = Vector3.zero;
-            result = FormattableString.Invariant($"lowered {at.y - water:0.0} m");
+            result = "lowered";
         }
 
         ModLog.Verbose($"SeaTestHooks.Lower: returns {result}");
         return result;
     }
 
-    /// Is the hull floating on water (not resting on the ground)? "afloat y 30.4 water 30.0 ground 12.2" or "aground
+    /// Is the area where the ship goes loaded? "zone ready" or "zone loading".
+    [TestHook("BoatStoolChests.sea.zoneReady")]
+    private static string ZoneReady()
+    {
+        Player player = Player.m_localPlayer;
+        bool ready = player != null && ZoneSystem.instance != null && !player.IsTeleporting() &&
+                     ZoneSystem.instance.IsZoneLoaded(player.transform.position) &&
+                     ZoneSystem.instance.IsZoneLoaded(player.transform.position + player.transform.forward * 20f);
+        string result = ready ? "zone ready" : "zone loading";
+        ModLog.Verbose($"SeaTestHooks.ZoneReady: returns {result}");
+        return result;
+    }
+
+    /// Is the hull floating upright and settled on water? "afloat ...", "capsized ...", "airborne ..." or "aground
     /// ...".
     [TestHook("BoatStoolChests.sea.afloat")]
     private static string Afloat(GameObject ship)
     {
         string result = "FAIL: no ship or zone system";
-        if (ship != null && ZoneSystem.instance != null)
+        Rigidbody body = ship != null ? ship.GetComponent<Rigidbody>() : null;
+        if (body != null && ZoneSystem.instance != null)
         {
-            float water = Floating.GetLiquidLevel(ship.transform.position);
+            float water = ZoneSystem.instance.m_waterLevel;
             float y = ship.transform.position.y;
             float ground = ZoneSystem.instance.GetGroundHeight(ship.transform.position);
-            string state = Mathf.Abs(y - water) < 3f && ground < water - 2f ? "afloat" : "aground";
-            result = FormattableString.Invariant($"{state} y {y:0.0} water {water:0.0} ground {ground:0.0}");
+            float up = Vector3.Dot(ship.transform.up, Vector3.up);
+            string state = "afloat";
+            if (up < 0.9f)
+            {
+                state = "capsized";
+            }
+            else if (ground >= water - 2f)
+            {
+                state = "aground";
+            }
+            else if (Mathf.Abs(y - water) > 1.5f || Mathf.Abs(body.linearVelocity.y) > 0.5f)
+            {
+                state = "airborne";
+            }
+
+            result = FormattableString.Invariant($"{state} y {y:0.0} water {water:0.0} up {up:0.00}");
         }
 
         ModLog.Verbose($"SeaTestHooks.Afloat: returns {result}");

@@ -15,8 +15,11 @@ namespace BoatStoolChests.Integrations.Valheim;
 internal static class BoatSlots
 {
     internal const int ShowsBoat = 0;
+
     internal const int ShowsMast = -1;
-    private const int ReadWidth = 8;
+
+    // wider than any chest another mod makes: Inventory.Load drops stacks right of the width it was given
+    private const int ReadWidth = 128;
     private const int ReadHeight = 64;
 
     internal static readonly int ShownHash = "BoatStoolChests_shown".GetStableHashCode();
@@ -96,6 +99,17 @@ internal static class BoatSlots
 
         ModLog.Verbose($"BoatSlots.Layout: {items.Count} stacks into {slots.Count} slots, returns {plan.Count} placed");
         return result;
+    }
+
+    /// Saves the stacks in the cells they already have.
+    internal static byte[] Save(IReadOnlyList<ItemDrop.ItemData> items, SlotSize size)
+    {
+        var inventory = new Inventory("BoatStoolChests.save", null, size.Width, size.Height);
+        inventory.GetAllItems().AddRange(items);
+        var package = new ZPackage();
+        inventory.Save(package);
+        ModLog.Verbose($"BoatSlots.Save: {items.Count} stacks, {size.Width}x{size.Height}");
+        return package.GetArray();
     }
 
     /// The total number of items (sum of stacks) in the stacks.
