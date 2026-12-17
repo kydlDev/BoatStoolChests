@@ -1,0 +1,248 @@
+{
+  "steps": [
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.window.reset",
+      "expect": "reset"
+    },
+    {
+      "do": "use",
+      "block": "boatFilledLand",
+      "args": {
+        "prefab": "{{prefab}}"
+      }
+    },
+    {
+      "do": "clearInventory"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.craft.put",
+      "args": {
+        "ship": "ship",
+        "slot": 0,
+        "prefab": "Wood",
+        "count": 20
+      }
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.craft.put",
+      "args": {
+        "ship": "ship",
+        "slot": 1,
+        "prefab": "Wood",
+        "count": 30
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.craft.count",
+      "args": {
+        "ship": "ship",
+        "prefab": "Wood"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.craft.make",
+      "args": {
+        "prefab": "Club"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.craft.count",
+      "args": {
+        "ship": "ship",
+        "prefab": "Wood"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.craft.put",
+      "args": {
+        "ship": "ship",
+        "slot": 0,
+        "prefab": "Stone",
+        "count": 1
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.craft.make",
+      "args": {
+        "prefab": "Club"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.craft.count",
+      "args": {
+        "ship": "ship",
+        "prefab": "Wood"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.window.interact",
+      "args": {
+        "ship": "ship",
+        "kind": "stool",
+        "index": 0
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.craft.make",
+      "args": {
+        "prefab": "Club"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.craft.count",
+      "args": {
+        "ship": "ship",
+        "prefab": "Wood"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.local.close"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.window.peer.open",
+      "args": {
+        "peer": 901,
+        "ship": "ship",
+        "view": 1
+      }
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.craft.put",
+      "args": {
+        "ship": "ship",
+        "slot": 1,
+        "prefab": "Wood",
+        "count": 30
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.craft.make",
+      "args": {
+        "prefab": "Club"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.craft.count",
+      "args": {
+        "ship": "ship",
+        "prefab": "Wood"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.window.peer.close",
+      "args": {
+        "peer": 901,
+        "ship": "ship"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.window.peer.reset"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.window.interact",
+      "args": {
+        "ship": "ship",
+        "kind": "mast",
+        "index": 0
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.craft.make",
+      "args": {
+        "prefab": "Club"
+      }
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.craft.count",
+      "args": {
+        "ship": "ship",
+        "prefab": "Wood"
+      }
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.local.close"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.craft.count",
+      "args": {
+        "ship": "ship",
+        "prefab": "Wood"
+      }
+    },
+    {
+      "do": "cleanArena"
+    }
+  ]
+}

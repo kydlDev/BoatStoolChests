@@ -1,0 +1,31 @@
+{
+  "name": "probe-craft-longship",
+  "description": "T-443 probe: what crafting (with AzuCraftyBoxes) takes from the boat and stool chests [Longship]",
+  "timeout": 120,
+  "steps": [
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.arena",
+      "contains": "arena at",
+      "label": "start on the arena spot"
+    },
+    {
+      "do": "use",
+      "block": "flow-craft-probe",
+      "args": {
+        "prefab": "VikingShip"
+      }
+    }
+  ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "BoatStoolChests"
+    }
+  ]
+}

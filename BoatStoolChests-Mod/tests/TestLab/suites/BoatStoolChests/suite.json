@@ -8,7 +8,8 @@
   "configOverrides": [
     { "guid": "com.kydldev.BoatStoolChests", "section": "General", "key": "Enable Mod", "value": "true" },
     { "guid": "com.kydldev.BoatStoolChests", "section": "DebugLog", "key": "Enable", "value": "true" },
-    { "guid": "server_devcommands", "section": "1. General", "key": "Access private chests", "value": "false" }
+    { "guid": "server_devcommands", "section": "1. General", "key": "Access private chests", "value": "false" },
+    { "guid": "Azumatt.AzuCraftyBoxes", "section": "2 - CraftyBoxes", "key": "Container Range", "value": "50" }
   ],
   "setup": { "timeOfDay": 0.5, "freezeTime": 1, "god": 1, "hideUnlockPopups": 1 },
   "resetBetweenTests": true,
@@ -24,6 +25,7 @@
     "vault-nine-ashlands", "vault-nine-longship", "vault-nine",
     "window-overview", "window-overview-longship", "window-overview-ashlands", "window-busy", "window-busy-longship", "window-busy-ashlands", "window-push", "window-push-longship", "window-push-ashlands", "window-lock", "window-lock-longship", "window-lock-ashlands", "window-stool", "window-stool-longship", "window-stool-ashlands", "window-keys", "window-keys-longship", "window-keys-ashlands",
     "tidy-close", "tidy-close-longship", "tidy-close-ashlands",
-    "backup-load", "backup-load-longship", "backup-load-ashlands"
+    "backup-load", "backup-load-longship", "backup-load-ashlands",
+    "probe-craft", "probe-craft-longship", "probe-craft-ashlands"
   ]
 }
