@@ -1,0 +1,8 @@
+{ "steps": [
+  { "do": "spawn", "prefab": "{{prefab}}", "dz": 10, "owner": "me", "as": "ship" },
+  { "do": "wait", "seconds": 2 },
+  { "do": "hook", "name": "BoatStoolChests.boat.layout", "args": { "ship": "ship" },
+    "regex": "^stools {{stools}}, masts [1-9], nearest (0\\.[3-9][0-9]|[1-9][0-9]*\\.[0-9]+) m$",
+    "label": "the stool count, a mast seat, and no two stools closer than 0.3 m (the seat rule picks the nearest)" },
+  { "do": "cleanArena" }
+] }

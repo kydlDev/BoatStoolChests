@@ -1,0 +1,17 @@
+{
+  "name": "crate-sea-ashlands",
+  "description": "D-012: a boat destroyed on deep water: the hidden stool chest's cargo crate sits on the water surface and floats [Ashlands longship]",
+  "timeout": 360,
+  "steps": [ { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" }, { "do": "use", "block": "flow-crate-sea", "args": { "prefab": "VikingShip_Ashlands" } } ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "BoatStoolChests"
+    }
+  ]
+}

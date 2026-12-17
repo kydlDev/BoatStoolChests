@@ -1,5 +1,6 @@
 // SeaTestHooks.cs - DrakesTestLab hooks for the sea trial: a real Karve on real water, pushed away and brought to rest.
 
+using System;
 using System.Collections.Generic;
 using System.Globalization;
 using KydlCore.Common;
@@ -102,15 +103,75 @@ internal static class SeaTestHooks
         if (boat != null && body != null)
         {
             bool moving = body.linearVelocity.magnitude > 0.5f;
-            if (!moving)
-            {
-                boat.Forward();
-            }
-
+            boat.Forward();
             result = moving ? "sailing" : "starting";
         }
 
         ModLog.Verbose($"SeaTestHooks.Sail: returns {result}");
+        return result;
+    }
+
+    /// Puts the ship 6 m in front of the player, 3 m above the water, at rest (never more than 5 m up): "lowered 3.0
+    /// m".
+    [TestHook("BoatStoolChests.sea.lower")]
+    private static string Lower(GameObject ship)
+    {
+        Player player = Player.m_localPlayer;
+        Rigidbody body = ship != null ? ship.GetComponent<Rigidbody>() : null;
+        string result = "FAIL: no ship or player";
+        if (player != null && body != null && ZoneSystem.instance != null)
+        {
+            float water = ZoneSystem.instance.m_waterLevel;
+            Vector3 at = player.transform.position + player.transform.forward * 6f;
+            at.y = water + 3f;
+            ship.transform.position = at;
+            body.position = at;
+            body.linearVelocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+            result = FormattableString.Invariant($"lowered {at.y - water:0.0} m");
+        }
+
+        ModLog.Verbose($"SeaTestHooks.Lower: returns {result}");
+        return result;
+    }
+
+    /// Is the hull floating on water (not resting on the ground)? "afloat y 30.4 water 30.0 ground 12.2" or "aground
+    /// ...".
+    [TestHook("BoatStoolChests.sea.afloat")]
+    private static string Afloat(GameObject ship)
+    {
+        string result = "FAIL: no ship or zone system";
+        if (ship != null && ZoneSystem.instance != null)
+        {
+            float water = Floating.GetLiquidLevel(ship.transform.position);
+            float y = ship.transform.position.y;
+            float ground = ZoneSystem.instance.GetGroundHeight(ship.transform.position);
+            string state = Mathf.Abs(y - water) < 3f && ground < water - 2f ? "afloat" : "aground";
+            result = FormattableString.Invariant($"{state} y {y:0.0} water {water:0.0} ground {ground:0.0}");
+        }
+
+        ModLog.Verbose($"SeaTestHooks.Afloat: returns {result}");
+        return result;
+    }
+
+    /// World height (the generator's, as the game sees it) on a 3000 m grid, to compare with a map export: "x,z=h ...".
+    [TestHook("BoatStoolChests.sea.heights")]
+    private static string Heights()
+    {
+        var parts = new List<string>();
+        for (int x = -9000; x <= 9000; x += 3000)
+        {
+            for (int z = -9000; z <= 9000; z += 3000)
+            {
+                float h = WorldGenerator.instance.GetHeight(x, z);
+                int biome = (int)WorldGenerator.instance.GetBiome(x, z);
+                parts.Add(FormattableString.Invariant($"{x},{z}={h:0.0}/{biome}"));
+            }
+        }
+
+        string result = "water " + FormattableString.Invariant($"{ZoneSystem.instance.m_waterLevel:0.0}") + " | " +
+                        string.Join(" ", parts);
+        ModLog.Verbose($"SeaTestHooks.Heights: returns {result}");
         return result;
     }
 
@@ -144,6 +205,23 @@ internal static class SeaTestHooks
         return body != null ? "braked" : "FAIL: no ship body";
     }
 
+    /// The world generator (it answers for zones that are not loaded, unlike the ground height, which reads 0 there):
+    /// Ocean biome and well below the surface at the spot and 100 m around it.
+    private static bool IsOpenOcean(float x, float z, float water)
+    {
+        WorldGenerator generator = WorldGenerator.instance;
+        bool open = generator != null;
+        float[] offsets = { 0f, 100f, -100f };
+        for (int i = 0; open && i < 5; i++)
+        {
+            float px = x + (i == 1 || i == 2 ? offsets[i] : 0f);
+            float pz = z + (i == 3 || i == 4 ? offsets[i - 2] : 0f);
+            open = generator.GetBiome(px, pz) == Heightmap.Biome.Ocean && generator.GetHeight(px, pz) < water - 14f;
+        }
+
+        return open;
+    }
+
     private static void FindSpots(Vector3 origin, float water)
     {
         for (float radius = 150f; radius <= 3000f && Spots.Count < MaxSpots; radius += 150f)
@@ -152,9 +230,9 @@ internal static class SeaTestHooks
             {
                 float angle = step * Mathf.PI / 8f;
                 var at = new Vector3(origin.x + Mathf.Cos(angle) * radius, 0f, origin.z + Mathf.Sin(angle) * radius);
-                if (ZoneSystem.instance.GetGroundHeight(at) < water - Deep - 6f)
+                if (IsOpenOcean(at.x, at.z, water))
                 {
-                    at.y = water + 3f;
+                    at.y = water + 2f;
                     Spots.Add(at);
                 }
             }

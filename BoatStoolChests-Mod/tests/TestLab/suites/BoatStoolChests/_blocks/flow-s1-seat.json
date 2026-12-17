@@ -1,0 +1,90 @@
+{ "steps": [
+    {
+      "do": "use",
+      "block": "boatFilled", "args": { "prefab": "{{prefab}}" }
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.seat.sitAt", "args": { "ship": "ship", "kind": "stool", "index": 1 },
+      "contains": "attached True",
+      "label": "sit on a stool"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.openLocal",
+      "args": {
+        "ship": "ship"
+      },
+      "expect": "opened"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.state",
+      "args": {
+        "ship": "ship"
+      },
+      "regex": "^shown 2 \\| .*boat Stone 3",
+      "label": "a stool chest is shown, the boat chest is kept aside"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.close",
+      "expect": "closed"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.seat.sitAt", "args": { "ship": "ship", "kind": "mast", "index": 0 },
+      "contains": "attached True",
+      "label": "sit at the mast"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.openLocal",
+      "args": {
+        "ship": "ship"
+      },
+      "expect": "opened"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.state",
+      "args": {
+        "ship": "ship"
+      },
+      "contains": "shown -1 | view Stone 3 Wood 7 | boat - | stool0 -",
+      "label": "the mast seat shows the overview"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.close",
+      "expect": "closed"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.unforce",
+      "expect": "unforced"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ] }

@@ -1,16 +1,7 @@
 {
+  "params": { "prefab": "Karve" },
   "steps": [
-    {
-      "do": "use",
-      "block": "boatStart"
-    },
-    {
-      "do": "hook",
-      "name": "BoatStoolChests.s1.fill",
-      "args": {
-        "ship": "ship"
-      },
-      "expect": "filled"
-    }
+    { "do": "use", "block": "boatStart", "args": { "prefab": "{{prefab}}" } },
+    { "do": "hook", "name": "BoatStoolChests.s1.fill", "args": { "ship": "ship" }, "expect": "filled" }
   ]
 }

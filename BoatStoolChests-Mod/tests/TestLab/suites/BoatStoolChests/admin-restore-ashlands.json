@@ -1,0 +1,17 @@
+{
+  "name": "admin-restore-ashlands",
+  "description": "D-025: items that vanish without a chest window (a glitch) are restorable; the restore KyRpc gives them back once, a second restore changes nothing [Ashlands longship]",
+  "timeout": 120,
+  "steps": [ { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" }, { "do": "use", "block": "flow-admin-restore", "args": { "prefab": "VikingShip_Ashlands", "rows": 18 } } ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "BoatStoolChests"
+    }
+  ]
+}

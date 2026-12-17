@@ -1,0 +1,17 @@
+{
+  "name": "s1-remember-ashlands",
+  "description": "D-023: sit on a stool, stand up, open the boat chest: the stool chest opens once; the next open shows the boat chest again [Ashlands longship]",
+  "timeout": 120,
+  "steps": [ { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" }, { "do": "use", "block": "flow-s1-remember", "args": { "prefab": "VikingShip_Ashlands" } } ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "BoatStoolChests"
+    }
+  ]
+}

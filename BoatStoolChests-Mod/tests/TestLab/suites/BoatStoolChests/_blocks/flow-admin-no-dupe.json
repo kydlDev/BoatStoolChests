@@ -1,0 +1,148 @@
+{ "steps": [
+    {
+      "do": "use",
+      "block": "boatFilled", "args": { "prefab": "{{prefab}}" }
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.vault.snapshot",
+      "args": {
+        "ship": "ship"
+      },
+      "expect": "snapshot ok"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.vault.journal",
+      "expect": "rows {{rows}}: slot0 Stone 3 | slot1 Wood 7"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.take",
+      "args": {
+        "ship": "ship",
+        "prefab": "Stone",
+        "count": 3
+      },
+      "expect": "took 3 Stone",
+      "label": "a crafting mod pulls the Stone from the shown boat chest, no window open (like AzuCraftyBoxes)"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.vault.journal",
+      "expect": "rows {{rows}}: slot1 Wood 7",
+      "label": "the pull is recorded"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.force",
+      "args": {
+        "who": "me",
+        "view": 1
+      },
+      "contains": "forced"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.openLocal",
+      "args": {
+        "ship": "ship"
+      },
+      "expect": "opened"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.state",
+      "args": {
+        "ship": "ship"
+      },
+      "contains": "shown 1 | view Wood 7 | boat -",
+      "label": "stool 0 is open, the boat chest (now hidden) is legitimately empty"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.take",
+      "args": {
+        "ship": "ship",
+        "prefab": "Wood",
+        "count": 7
+      },
+      "expect": "took 7 Wood",
+      "label": "the player takes the Wood through the window"
+    },
+    {
+      "do": "wait",
+      "seconds": 1
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.close",
+      "expect": "closed"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.vault.journal",
+      "expect": "rows {{rows}}: ",
+      "label": "the take is recorded, every row empty"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "BoatStoolChests.admin.check",
+        "args": {
+          "ship": "ship"
+        },
+        "expect": "restorable 0"
+      },
+      "timeout": 10,
+      "label": "nothing is restorable, the restore button stays hidden"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.admin.restore",
+      "args": {
+        "ship": "ship"
+      },
+      "expect": "sent True"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "BoatStoolChests.admin.last",
+        "contains": "Nothing to restore"
+      },
+      "timeout": 10,
+      "label": "a restore gives nothing back"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.state",
+      "args": {
+        "ship": "ship"
+      },
+      "contains": "shown 1 | view - | boat - | stool0 -",
+      "label": "neither the Stone nor the Wood came back"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.unforce",
+      "expect": "unforced"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ] }

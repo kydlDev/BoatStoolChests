@@ -1,0 +1,77 @@
+{ "steps": [
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.unforce",
+      "expect": "unforced"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.ctrl.removeCrates",
+      "contains": "removed"
+    },
+    {
+      "do": "spawn",
+      "prefab": "{{prefab}}",
+      "dz": 6,
+      "owner": "me",
+      "as": "ship"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.fill",
+      "args": {
+        "ship": "ship"
+      },
+      "expect": "filled"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.vault.snapshot",
+      "args": {
+        "ship": "ship"
+      },
+      "expect": "snapshot ok"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.vault.journal",
+      "expect": "rows {{rows}}: slot0 Stone 3 | slot1 Wood 7",
+      "label": "boat chest and the stool chests are in the journal"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.ctrl.destroyShip",
+      "args": {
+        "ship": "ship"
+      },
+      "expect": "destroyed"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.ctrl.world",
+      "contains": "1 crates, 1 crate items",
+      "label": "the hidden stool chest is a crate (the shown boat chest drops the vanilla way)"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.vault.journal",
+      "expect": "rows 0",
+      "label": "the destroyed boat's rows are gone"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.ctrl.removeCrates",
+      "expect": "removed 1"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ] }

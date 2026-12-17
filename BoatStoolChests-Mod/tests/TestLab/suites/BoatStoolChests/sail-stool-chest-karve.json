@@ -1,0 +1,7 @@
+{
+  "name": "sail-stool-chest-karve",
+  "description": "T-029: a player sits on a stool of a Karve under way at sea and opens the boat chest: the stool chest is shown; at the mast the overview",
+  "timeout": 420,
+  "steps": [ { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" }, { "do": "use", "block": "flow-sail-stool-chest", "args": { "prefab": "Karve" } } ],
+  "asserts": [ { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" }, { "check": "noErrors", "source": "BoatStoolChests" } ]
+}

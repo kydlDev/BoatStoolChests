@@ -1,0 +1,91 @@
+{ "steps": [
+    {
+      "do": "use",
+      "block": "boatFilled", "args": { "prefab": "{{prefab}}" }
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.seat.sitAt", "args": { "ship": "ship", "kind": "stool", "index": 0 },
+      "contains": "attached True",
+      "label": "sit on the far stool"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.seat.stand",
+      "expect": "standing, attached False",
+      "label": "stand up"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.openLocal",
+      "args": {
+        "ship": "ship"
+      },
+      "expect": "opened",
+      "label": "walk to the boat chest and open it"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.state",
+      "args": {
+        "ship": "ship"
+      },
+      "regex": "^shown 1 \\| .*boat Stone 3",
+      "label": "the remembered stool chest is shown"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.close",
+      "expect": "closed"
+    },
+    {
+      "do": "wait",
+      "seconds": 2
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.openLocal",
+      "args": {
+        "ship": "ship"
+      },
+      "expect": "opened"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.state",
+      "args": {
+        "ship": "ship"
+      },
+      "contains": "shown 0 | view Stone 3",
+      "label": "used once: the next open is the boat chest"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.close",
+      "expect": "closed"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.unforce",
+      "expect": "unforced"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ] }

@@ -1,6 +1,8 @@
 // SeatProbeTestHooks.cs - DrakesTestLab hooks for idea S1: can the server see which stool a player sits on?
 
+using System.Collections.Generic;
 using System.Linq;
+using BoatStoolChests.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
 
@@ -16,27 +18,46 @@ internal static class SeatProbeTestHooks
     [TestHook("BoatStoolChests.seat.sit")]
     private static string Sit(GameObject ship, int index)
     {
-        string result;
         Chair[] chairs = ship != null ? ship.GetComponentsInChildren<Chair>(true) : new Chair[0];
-        Player player = Player.m_localPlayer;
-        if (player == null || index < 0 || index >= chairs.Length)
-        {
-            result = $"FAIL: {chairs.Length} chairs, player {player != null}";
-        }
-        else
-        {
-            if (player.IsAttached())
-            {
-                player.AttachStop();
-            }
-
-            player.transform.position = chairs[index].transform.position + Vector3.up * 0.3f;
-            bool sat = chairs[index].Interact(player, false, false);
-            result = $"sitting on stool {index} ({chairs[index].name}), interact {sat}, attached {player.IsAttached()}";
-        }
-
+        string result = SitOn(index >= 0 && index < chairs.Length ? chairs[index] : null, index, chairs.Length);
         ModLog.Verbose($"SeatProbeTestHooks.Sit: returns {result}");
         return result;
+    }
+
+    /// Sits on stool number index in the stable stool order (kind "stool", the order of the chest keys) or at mast seat
+    /// number index (kind "mast"): same answer as seat.sit.
+    [TestHook("BoatStoolChests.seat.sitAt")]
+    private static string SitAt(GameObject ship, string kind, int index)
+    {
+        Chair[] masts = ship != null
+            ? ship.GetComponentsInChildren<Chair>(true).Where(c => c.m_name != BoatIdentity.StoolName).ToArray()
+            : new Chair[0];
+        List<Chair> stools = BoatIdentity.GetStools(ship);
+        IReadOnlyList<Chair> pool = kind == "mast" ? masts : stools;
+        string result = SitOn(index >= 0 && index < pool.Count ? pool[index] : null, index, pool.Count);
+        ModLog.Verbose($"SeatProbeTestHooks.SitAt: kind {kind}, returns {result}");
+        return result;
+    }
+
+    private static string SitOn(Chair chair, int index, int count)
+    {
+        Player player = Player.m_localPlayer;
+        if (player == null || chair == null)
+        {
+            return $"FAIL: {count} chairs, player {player != null}";
+        }
+
+        if (player.IsAttached())
+        {
+            player.AttachStop();
+        }
+
+        Transform seat = chair.m_attachPoint != null ? chair.m_attachPoint : chair.transform;
+        player.transform.position = seat.position + Vector3.up * 0.3f;
+        bool sat = chair.Interact(player, false, false);
+        return $"sitting on stool {index} ({chair.name}), interact {sat}, attached {player.IsAttached()}, " +
+               $"distance {Vector3.Distance(player.transform.position, chair.transform.position):0.0} " +
+               $"use {chair.m_useDistance:0.0}";
     }
 
     /// What the player's ZDO says: "parent ship True, joint attachpoint, chairs: a|b|c".

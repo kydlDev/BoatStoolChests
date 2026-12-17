@@ -1,0 +1,16 @@
+{ "steps": [
+    { "do": "spawn", "prefab": "{{prefab}}", "dz": 10, "owner": "me", "as": "ship" },
+    { "do": "wait", "seconds": 2 },
+    { "do": "hook", "name": "BoatStoolChests.boat.stools", "args": { "ship": "ship" }, "expect": "stools {{stools}}" },
+    { "do": "hook", "name": "BoatStoolChests.boat.id", "args": { "ship": "ship" }, "regex": "^id [0-9a-f]{32}$",
+      "label": "the boat has an id" },
+    { "do": "hook", "name": "BoatStoolChests.boat.key", "args": { "ship": "ship", "stoolIndex": 2 },
+      "regex": "^[0-9a-f]{32}#2$", "label": "stool 2 has a key" },
+    { "do": "hook", "name": "BoatStoolChests.boat.key", "args": { "ship": "ship", "stoolIndex": "{{stools}}" },
+      "expect": "none", "label": "no stool past the last one" },
+    { "do": "hook", "name": "BoatStoolChests.boat.remember", "args": { "ship": "ship" }, "expect": "remembered" },
+    { "do": "relog", "timeout": 90 },
+    { "do": "wait", "until": { "check": "hook", "name": "BoatStoolChests.boat.sameAsRemembered",
+        "args": { "ship": "ship" }, "expect": "same" }, "timeout": 20 },
+    { "do": "cleanArena" }
+  ] }

@@ -1,0 +1,17 @@
+{
+  "name": "s1-local-ashlands",
+  "description": "D-022: the boat chest shows stool 0, then the mast overview, then the boat chest again; items taken in the overview leave the right chest and the boat chest is filled first [Ashlands longship]",
+  "timeout": 120,
+  "steps": [ { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" }, { "do": "use", "block": "flow-s1-local", "args": { "prefab": "VikingShip_Ashlands" } } ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "BoatStoolChests"
+    }
+  ]
+}

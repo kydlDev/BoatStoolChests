@@ -1,0 +1,7 @@
+{
+  "name": "boat-layout-karve",
+  "description": "T-016: Karve has 3 stools, a mast seat and stools that are far enough apart for the seat rule",
+  "timeout": 120,
+  "steps": [ { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" }, { "do": "use", "block": "flow-boat-layout", "args": { "prefab": "Karve", "stools": 3 } } ],
+  "asserts": [ { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" }, { "check": "noErrors", "source": "BoatStoolChests" } ]
+}

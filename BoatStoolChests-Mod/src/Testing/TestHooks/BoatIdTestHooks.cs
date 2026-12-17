@@ -1,5 +1,8 @@
 // BoatIdTestHooks.cs - DrakesTestLab hooks for the boat id and the stool order (T-007).
 
+using System.Collections.Generic;
+using System.Globalization;
+using System.Linq;
 using BoatStoolChests.Features.StoolChests.Domain;
 using BoatStoolChests.Integrations.Valheim;
 using KydlCore.Common;
@@ -53,5 +56,30 @@ internal static class BoatIdTestHooks
     private static string Stools(GameObject ship)
     {
         return $"stools {BoatIdentity.GetStools(ship).Count}";
+    }
+
+    /// Stools, mast seats and the smallest distance between two stools (the seat rule picks the nearest one): "stools
+    /// 17, masts 1, nearest 0.62 m".
+    [TestHook("BoatStoolChests.boat.layout")]
+    private static string Layout(GameObject ship)
+    {
+        List<Chair> stools = BoatIdentity.GetStools(ship);
+        int masts = ship != null
+            ? ship.GetComponentsInChildren<Chair>(true).Count(c => c.m_name != BoatIdentity.StoolName)
+            : 0;
+        float nearest = stools.Count < 2 ? 0f : float.MaxValue;
+        for (int a = 0; a < stools.Count; a++)
+        {
+            for (int b = a + 1; b < stools.Count; b++)
+            {
+                nearest = Mathf.Min(nearest,
+                    Vector3.Distance(stools[a].transform.position, stools[b].transform.position));
+            }
+        }
+
+        string result =
+            $"stools {stools.Count}, masts {masts}, nearest {nearest.ToString("0.00", CultureInfo.InvariantCulture)} m";
+        ModLog.Verbose($"BoatIdTestHooks.Layout: returns {result}");
+        return result;
     }
 }

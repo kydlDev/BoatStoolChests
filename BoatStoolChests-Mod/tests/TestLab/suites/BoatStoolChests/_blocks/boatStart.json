@@ -1,1 +1,1 @@
-﻿{ "steps": [ { "do": "hook", "name": "BoatStoolChests.s1.unforce", "expect": "unforced" }, { "do": "spawn", "prefab": "Karve", "dz": 6, "owner": "me", "as": "ship" }, { "do": "wait", "seconds": 3 } ] }
+{ "params": { "prefab": "Karve" }, "steps": [ { "do": "hook", "name": "BoatStoolChests.s1.unforce", "expect": "unforced" }, { "do": "spawn", "prefab": "{{prefab}}", "dz": 6, "owner": "me", "as": "ship" }, { "do": "wait", "seconds": 3 } ] }

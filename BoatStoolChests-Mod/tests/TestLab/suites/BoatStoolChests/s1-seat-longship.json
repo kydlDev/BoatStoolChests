@@ -1,0 +1,17 @@
+{
+  "name": "s1-seat-longship",
+  "description": "D-022 without forced views: the player sits on a stool and opens the boat chest (a stool chest is shown), then sits at the mast (the overview is shown) [Longship]",
+  "timeout": 120,
+  "steps": [ { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" }, { "do": "use", "block": "flow-s1-seat", "args": { "prefab": "VikingShip" } } ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "BoatStoolChests"
+    }
+  ]
+}

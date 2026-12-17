@@ -1,0 +1,131 @@
+{ "steps": [
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.unforce",
+      "expect": "unforced"
+    },
+    {
+      "do": "hook",
+      "name": "kc.hubTabs",
+      "args": {
+        "mod": "com.kydldev.BoatStoolChests"
+      },
+      "contains": "chests",
+      "label": "the Chests page is in F6"
+    },
+    {
+      "do": "spawn",
+      "prefab": "{{prefab}}",
+      "dz": 6,
+      "owner": "me",
+      "as": "ship"
+    },
+    {
+      "do": "wait",
+      "seconds": 3
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.fill",
+      "args": {
+        "ship": "ship"
+      },
+      "expect": "filled"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.vault.snapshot",
+      "args": {
+        "ship": "ship"
+      },
+      "expect": "snapshot ok"
+    },
+  { "do": "hook", "name": "BoatStoolChests.vault.journal", "expect": "rows {{rows}}: slot0 Stone 3 | slot1 Wood 7", "label": "the journal holds both chests before the glitch" },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.vault.emptySlot",
+      "args": {
+        "ship": "ship",
+        "slot": 1
+      },
+      "expect": "emptied slot 1"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.state",
+      "args": {
+        "ship": "ship"
+      },
+      "contains": "stool0 -",
+      "label": "stool 0 lost its items"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "BoatStoolChests.admin.check",
+        "args": {
+          "ship": "ship"
+        },
+        "expect": "restorable 1"
+      },
+      "timeout": 10,
+      "label": "the server reports the glitched chest"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.admin.restore",
+      "args": {
+        "ship": "ship"
+      },
+      "expect": "sent True"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "BoatStoolChests.admin.last",
+        "contains": "Restored 1 chests (7 items came back)"
+      },
+      "timeout": 10,
+      "label": "the server answers the button"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.state",
+      "args": {
+        "ship": "ship"
+      },
+      "contains": "view Stone 3 | boat - | stool0 Wood 7",
+      "label": "stool 0 is back, the boat chest untouched"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.admin.restore",
+      "args": {
+        "ship": "ship"
+      },
+      "expect": "sent True"
+    },
+    {
+      "do": "wait",
+      "until": {
+        "check": "hook",
+        "name": "BoatStoolChests.admin.last",
+        "contains": "Nothing to restore"
+      },
+      "timeout": 10,
+      "label": "a second restore duplicates nothing"
+    },
+    {
+      "do": "hook",
+      "name": "BoatStoolChests.s1.state",
+      "args": {
+        "ship": "ship"
+      },
+      "contains": "view Stone 3 | boat - | stool0 Wood 7"
+    },
+    {
+      "do": "cleanArena"
+    }
+  ] }

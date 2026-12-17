@@ -1,0 +1,13 @@
+{
+  "name": "probe-sea-map",
+  "description": "Finding for T-029: the generator's world heights on a grid, to match them with the map export and pick fixed ocean spots",
+  "timeout": 60,
+  "steps": [
+    { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" },
+    { "do": "hook", "name": "BoatStoolChests.sea.heights", "contains": "water", "label": "heights are in the log" }
+  ],
+  "asserts": [
+    { "check": "hook", "name": "kc.errorsThisTest", "expect": "errors 0" },
+    { "check": "noErrors", "source": "BoatStoolChests" }
+  ]
+}

@@ -1,0 +1,17 @@
+{
+  "name": "crate-lands-ashlands",
+  "description": "D-012: a destroyed boat's hidden stool chest becomes a cargo crate that lands on the ground (user found one hanging in the air) [Ashlands longship]",
+  "timeout": 90,
+  "steps": [ { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" }, { "do": "use", "block": "flow-crate-lands", "args": { "prefab": "VikingShip_Ashlands" } } ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "BoatStoolChests"
+    }
+  ]
+}

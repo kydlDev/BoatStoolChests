@@ -1,0 +1,17 @@
+{
+  "name": "vault-break-ashlands",
+  "description": "T-024: the journal holds every slot of the boat; when the ship is destroyed its hidden stool chest becomes a cargo crate and its journal rows go [Ashlands longship]",
+  "timeout": 120,
+  "steps": [ { "do": "hook", "name": "BoatStoolChests.arena", "contains": "arena at", "label": "start on the arena spot" }, { "do": "use", "block": "flow-vault-break", "args": { "prefab": "VikingShip_Ashlands", "rows": 18 } } ],
+  "asserts": [
+    {
+      "check": "hook",
+      "name": "kc.errorsThisTest",
+      "expect": "errors 0"
+    },
+    {
+      "check": "noErrors",
+      "source": "BoatStoolChests"
+    }
+  ]
+}
