@@ -7,7 +7,8 @@
   ],
   "configOverrides": [
     { "guid": "com.kydldev.BoatStoolChests", "section": "General", "key": "Enable Mod", "value": "true" },
-    { "guid": "com.kydldev.BoatStoolChests", "section": "DebugLog", "key": "Enable", "value": "true" }
+    { "guid": "com.kydldev.BoatStoolChests", "section": "DebugLog", "key": "Enable", "value": "true" },
+    { "guid": "server_devcommands", "section": "1. General", "key": "Access private chests", "value": "false" }
   ],
   "setup": { "timeOfDay": 0.5, "freezeTime": 1, "god": 1, "hideUnlockPopups": 1 },
   "resetBetweenTests": true,
