@@ -29,27 +29,47 @@ internal static class ChestsPage
         }
         else
         {
-            int shown = zdo.GetInt(BoatSlots.ShownHash);
-            boat.Value(Loc.T("boatstoolchests_page_type"), Utils.GetPrefabName(ship.gameObject));
-            boat.Value(Loc.T("boatstoolchests_page_shown"), SlotName(shown));
-            List<List<ItemDrop.ItemData>> slots = BoatSlots.ReadAll(zdo, layout.Sizes);
-            for (int s = 0; s < slots.Count; s++)
-            {
-                string fill = $"{slots[s].Count} / {layout.Sizes[s].Cells} " + Loc.T("boatstoolchests_page_slots") +
-                              $", {BoatSlots.Total(slots[s])} " + Loc.T("boatstoolchests_page_items");
-                boat.Value(SlotName(s), fill);
-                state.Add(fill);
-            }
-
-            state.Add(shown.ToString());
+            Fill(boat, ship, zdo, layout, state);
         }
 
-        KySection admin = page.Section(Loc.T("boatstoolchests_page_admin"));
-        if (ZNet.instance != null && ZNet.instance.LocalPlayerIsAdminOrHost() && layout == null)
+        Admin(page.Section(Loc.T("boatstoolchests_page_admin")), layout != null);
+        page.State = string.Join("|", state) + "|" + BoatAdmin.LastResult + "|" + BoatAdmin.Restorable;
+        ModLog.Verbose($"ChestsPage.Build: ship {(zdo != null ? zdo.m_uid.ToString() : "none")}, returns page");
+        return page;
+    }
+
+    /// The boat the player is on: what its chest shows and how full every chest is.
+    private static void Fill(KySection boat, Ship ship, ZDO zdo, ShipLayout layout, List<string> state)
+    {
+        int shown = zdo.GetInt(BoatSlots.ShownHash);
+        boat.Value(Loc.T("boatstoolchests_page_type"), Utils.GetPrefabName(ship.gameObject));
+        boat.Value(Loc.T("boatstoolchests_page_shown"), SlotName(shown));
+        List<List<ItemDrop.ItemData>> slots = BoatSlots.ReadAll(zdo, layout.Sizes);
+        for (int s = 0; s < slots.Count; s++)
+        {
+            string fill = $"{slots[s].Count} / {layout.Sizes[s].Cells} " + Loc.T("boatstoolchests_page_slots") +
+                          $", {BoatSlots.Total(slots[s])} " + Loc.T("boatstoolchests_page_items");
+            boat.Value(SlotName(s), fill);
+            state.Add(fill);
+        }
+
+        state.Add(shown.ToString());
+        ModLog.Verbose($"ChestsPage.Fill: {slots.Count} chests, shown {shown}");
+    }
+
+    /// The admin buttons, for the host and server admins only.
+    private static void Admin(KySection admin, bool onBoat)
+    {
+        bool isAdmin = ZNet.instance != null && ZNet.instance.LocalPlayerIsAdminOrHost();
+        if (!isAdmin)
+        {
+            admin.Note(Loc.T("boatstoolchests_page_admin_only"));
+        }
+        else if (!onBoat)
         {
             admin.Note(Loc.T("boatstoolchests_page_admin_noboat"));
         }
-        else if (ZNet.instance != null && ZNet.instance.LocalPlayerIsAdminOrHost())
+        else
         {
             BoatAdmin.SendCheck();
             if (BoatAdmin.Restorable > 0)
@@ -67,14 +87,8 @@ internal static class ChestsPage
                 admin.Value(Loc.T("boatstoolchests_page_last"), BoatAdmin.LastResult);
             }
         }
-        else
-        {
-            admin.Note(Loc.T("boatstoolchests_page_admin_only"));
-        }
 
-        page.State = string.Join("|", state) + "|" + BoatAdmin.LastResult + "|" + BoatAdmin.Restorable;
-        ModLog.Verbose($"ChestsPage.Build: ship {(zdo != null ? zdo.m_uid.ToString() : "none")}, returns page");
-        return page;
+        ModLog.Verbose($"ChestsPage.Admin: admin {isAdmin}, on boat {onBoat}");
     }
 
     /// "Boat chest", "Stool 1" (stool index 0), "Mast overview".

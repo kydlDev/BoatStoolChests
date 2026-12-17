@@ -29,8 +29,11 @@ internal static class BoatAdmin
     /// Registers the messages with KydlCore (feature Start); true when all are known.
     internal static bool Register()
     {
-        bool ok = KyRpc.Register(RestoreRpc, OnRestore) & KyRpc.Register(CheckRpc, OnCheck) &
-                  KyRpc.Register(ResultRpc, OnResult) & KyRpc.Register(CheckResultRpc, OnCheckResult);
+        bool restore = KyRpc.Register(RestoreRpc, OnRestore);
+        bool check = KyRpc.Register(CheckRpc, OnCheck);
+        bool result = KyRpc.Register(ResultRpc, OnResult);
+        bool checkResult = KyRpc.Register(CheckResultRpc, OnCheckResult);
+        bool ok = restore && check && result && checkResult;
         ModLog.Verbose($"BoatAdmin.Register: returns {ok}");
         return ok;
     }

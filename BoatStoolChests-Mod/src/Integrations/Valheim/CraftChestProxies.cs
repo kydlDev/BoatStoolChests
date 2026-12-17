@@ -18,7 +18,6 @@ internal sealed class CraftChestProxies : MonoBehaviour
     private const float Interval = 0.5f;
     private readonly Dictionary<(ZDOID, int), CraftProxy> _proxies = new();
     private float _next;
-    private bool _registered;
 
     internal static CraftChestProxies Instance { get; private set; }
 
@@ -27,8 +26,8 @@ internal sealed class CraftChestProxies : MonoBehaviour
     private void Awake()
     {
         Instance = this;
-        _registered = KyRpc.Register(CraftChestServer.ChestsMessage, OnChests);
-        ModLog.Verbose($"CraftChestProxies.Awake: registered {_registered}");
+        bool registered = KyRpc.Register(CraftChestServer.ChestsMessage, OnChests);
+        ModLog.Verbose($"CraftChestProxies.Awake: registered {registered}");
     }
 
     private void Update()

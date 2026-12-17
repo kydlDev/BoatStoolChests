@@ -39,24 +39,34 @@ internal static class CraftChestServer
         if (layout != null && VanillaChestViews.Active && Near(peer, ship))
         {
             BoatLedger.Track(ship);
-            int shown = ship.GetInt(BoatSlots.ShownHash);
-            // the mast view holds everything in the boat chest itself, which the crafting mod sees already
-            for (int slot = 0; shown != LockBook.MastView && slot < layout.Sizes.Count; slot++)
-            {
-                if (slot != shown && Free(shipId, slot, peer) && !VanillaChestViews.Blocked(ship, slot))
-                {
-                    byte[] items = ship.GetByteArray(BoatSlots.SlotHash(slot));
-                    if (items != null && BoatSlots.Read(items).Count > 0)
-                    {
-                        offer.Add((slot, layout.Sizes[slot], items));
-                    }
-                }
-            }
+            offer.AddRange(Hidden(peer, ship, layout));
         }
 
         ModLog.Every($"CraftChestServer.Offer.{peer}", RuleLog.DetailSeconds,
             $"CraftChestServer.Offer: peer {peer}, ship {shipId}, returns {offer.Count} chests");
         return offer;
+    }
+
+    /// The chests behind the boat chest that hold something and that nobody else has open.
+    private static List<(int Slot, SlotSize Size, byte[] Items)> Hidden(long peer, ZDO ship, ShipLayout layout)
+    {
+        var hidden = new List<(int, SlotSize, byte[])>();
+        int shown = ship.GetInt(BoatSlots.ShownHash);
+        // the mast view holds everything in the boat chest itself, which the crafting mod sees already
+        for (int slot = 0; shown != LockBook.MastView && slot < layout.Sizes.Count; slot++)
+        {
+            if (slot != shown && Free(ship.m_uid, slot, peer) && !VanillaChestViews.Blocked(ship, slot))
+            {
+                byte[] items = ship.GetByteArray(BoatSlots.SlotHash(slot));
+                if (items != null && BoatSlots.Read(items).Count > 0)
+                {
+                    hidden.Add((slot, layout.Sizes[slot], items));
+                }
+            }
+        }
+
+        ModLog.Verbose($"CraftChestServer.Hidden: peer {peer}, returns {hidden.Count} chests");
+        return hidden;
     }
 
     /// Removes what the player's crafting used; returns how many items were removed.

@@ -19,7 +19,10 @@ internal static class TidyTestHooks
         if (zdo != null)
         {
             var inventory = new Inventory("BoatStoolChests.tidy", null, 5, 2);
-            bool added = Put(inventory, "Stone", 3, 0) & Put(inventory, "Wood", 20, 2) & Put(inventory, "Wood", 30, 4);
+            bool stone = Put(inventory, "Stone", 3, 0);
+            bool first = Put(inventory, "Wood", 20, 2);
+            bool second = Put(inventory, "Wood", 30, 4);
+            bool added = stone && first && second;
             var package = new ZPackage();
             inventory.Save(package);
             zdo.SetOwner(ZDOMan.GetSessionID());

@@ -75,29 +75,7 @@ internal static class ChestRepack
         {
             if (!done.Contains(i))
             {
-                RepackItem first = items[i];
-                if (first.MaxStack <= 1)
-                {
-                    done.Add(i);
-                    Add(result, i, first.Stack, width, cells);
-                }
-                else
-                {
-                    int total = 0;
-                    for (int j = i; j < items.Count; j++)
-                    {
-                        if (!done.Contains(j) && SameKind(first, items[j]))
-                        {
-                            done.Add(j);
-                            total += items[j].Stack;
-                        }
-                    }
-
-                    for (; total > 0; total -= Math.Min(total, first.MaxStack))
-                    {
-                        Add(result, i, Math.Min(total, first.MaxStack), width, cells);
-                    }
-                }
+                Place(items, i, done, result, width, cells);
             }
         }
 
@@ -107,6 +85,34 @@ internal static class ChestRepack
         }
 
         return result;
+    }
+
+    /// Puts the kind that starts at item first into the result: one stack each, or all of the kind as full stacks.
+    private static void Place(IReadOnlyList<RepackItem> items, int first, HashSet<int> done, List<RepackPlace> result,
+        int width, int cells)
+    {
+        RepackItem item = items[first];
+        done.Add(first);
+        int total = item.Stack;
+        for (int j = first + 1; item.MaxStack > 1 && j < items.Count; j++)
+        {
+            if (!done.Contains(j) && SameKind(item, items[j]))
+            {
+                done.Add(j);
+                total += items[j].Stack;
+            }
+        }
+
+        int most = item.MaxStack > 1 ? item.MaxStack : Math.Max(1, total);
+        for (; total > 0; total -= Math.Min(total, most))
+        {
+            Add(result, first, Math.Min(total, most), width, cells);
+        }
+
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ChestRepack.Place(first={first}): kinds done {done.Count}");
+        }
     }
 
     private static void Add(List<RepackPlace> result, int source, int stack, int width, int cells)
