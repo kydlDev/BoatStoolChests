@@ -15,6 +15,8 @@ namespace BoatStoolChests.Testing.TestHooks;
 /// </summary>
 internal static class LocalWindowTestHooks
 {
+    private const int WindowWidth = 5;
+    private const int WindowHeight = 2;
     private static int _changes;
     private static int _closes;
     private static byte[] _lastBytes = new byte[0];
@@ -27,11 +29,13 @@ internal static class LocalWindowTestHooks
         Listen();
         _changes = 0;
         _closes = 0;
-        var inventory = new Inventory("seed", null, 8, 8);
+        // seeded in an inventory of the window's size: a new item goes to the bottom row, and the container grows its
+        // height to the lowest saved row (Container.UpdateRows)
+        var inventory = new Inventory("seed", null, WindowWidth, WindowHeight);
         inventory.AddItem(ZNetScene.instance.GetPrefab("Wood"), 7);
         var package = new ZPackage();
         inventory.Save(package);
-        bool shown = LocalChestWindow.Open("Stool chest", 5, 2, package.GetArray());
+        bool shown = LocalChestWindow.Open("Stool chest", WindowWidth, WindowHeight, package.GetArray());
         string result = $"shown {shown}";
         ModLog.Verbose($"LocalWindowTestHooks.Open: returns {result}");
         return result;
