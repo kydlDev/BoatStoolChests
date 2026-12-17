@@ -4,7 +4,7 @@ Gives every stool on the vanilla boats (Karve, Longship, Ashlands longship) its 
 overview that shows every chest of the boat as one inventory. **In development, not released yet.**
 
 ## Features
-- **One chest per stool.** Look at a stool and press **Shift+E** (the alternate use key) to open that stool's chest.
+- **One chest per stool.** Look at a stool and press **Shift+E** to open that stool's chest. Each player can change this key: **Controls > Open Stool Chest Key**.
   Plain **E** still sits down as usual.
 - **Own lock per chest.** Only one player can have a given chest open at a time, but two players can use two different
   stool chests of the same boat together.

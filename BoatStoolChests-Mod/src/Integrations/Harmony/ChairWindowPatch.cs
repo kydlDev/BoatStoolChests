@@ -18,7 +18,14 @@ internal static class ChairInteractPatch
     private static bool Prefix(Chair __instance, Humanoid human, bool hold, bool alt, ref bool __result)
     {
         bool run = true;
-        if (alt && human != null && human == Player.m_localPlayer && StoolWindowClient.TryStart(__instance, hold))
+        bool local = human != null && human == Player.m_localPlayer;
+        if (local && StoolKey.Held() && StoolWindowClient.IsBoatSeat(__instance, out _))
+        {
+            // the stool chest key includes the use key: StoolKeyWatcher opens the chest, the player does not sit
+            __result = false;
+            run = false;
+        }
+        else if (local && alt && ZInput.IsGamepadActive() && StoolWindowClient.TryStart(__instance, hold))
         {
             __result = true;
             run = false;
@@ -40,7 +47,7 @@ internal static class ChairHoverPatch
         if (StoolWindowClient.IsBoatSeat(__instance, out bool mast))
         {
             string what = mast ? "boat inventory" : "stool chest";
-            __result += $"\n[<color=yellow><b>Shift+E</b></color>] {what}";
+            __result += $"\n[<color=yellow><b>{StoolKey.Label()}</b></color>] {what}";
         }
 
         ModLog.Every("ChairHoverPatch.Postfix", 5d, $"ChairHoverPatch.Postfix: returns {__result.Length} characters");

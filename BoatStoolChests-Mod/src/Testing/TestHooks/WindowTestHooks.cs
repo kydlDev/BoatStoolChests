@@ -50,7 +50,7 @@ internal static class WindowTestHooks
 
             Transform seat = chair.m_attachPoint != null ? chair.m_attachPoint : chair.transform;
             player.transform.position = seat.position + Vector3.up * 0.3f;
-            bool used = chair.Interact(player, false, true);
+            bool used = StoolWindowClient.TryStart(chair, false);
             result = $"interact {used}, attached {player.IsAttached()}";
         }
 
@@ -334,7 +334,7 @@ internal static class WindowTestHooks
         return result;
     }
 
-    private static Chair Find(GameObject ship, string kind, int index)
+    internal static Chair Find(GameObject ship, string kind, int index)
     {
         Chair chair = null;
         if (ship != null)

@@ -44,6 +44,7 @@ internal sealed class StoolChestsFeature : IFeature
         _host.AddComponent<SeatWatcher>();
         CraftChestServer.Register();
         _host.AddComponent<CraftChestProxies>();
+        _host.AddComponent<StoolKeyWatcher>();
         BoatAdmin.Register();
         StoolWindowServer.Register();
         StoolWindowClient.Register();
