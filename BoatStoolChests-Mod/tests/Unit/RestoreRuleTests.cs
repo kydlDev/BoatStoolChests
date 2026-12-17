@@ -39,4 +39,16 @@ public class RestoreRuleTests
         Assert.That(RestoreRule.IsRestorable(Kinds(("Resin", 1)), Kinds(("Wood", 7))), Is.False);
         Assert.That(RestoreRule.IsRestorable(Kinds(("Wood", 9)), Kinds(("Wood", 7))), Is.False);
     }
+
+    [Test]
+    public void Restore_AKindStillCompleteDoesNotHideAnotherThatWasLost()
+    {
+        Assert.That(RestoreRule.IsRestorable(Kinds(("Wood", 7)), Kinds(("Wood", 7), ("Stone", 3))), Is.True);
+    }
+
+    [Test]
+    public void Restore_OneUnknownKindAmongKnownOnesStopsIt()
+    {
+        Assert.That(RestoreRule.IsRestorable(Kinds(("Wood", 2), ("Resin", 1)), Kinds(("Wood", 7))), Is.False);
+    }
 }

@@ -120,10 +120,12 @@ internal static class JournalFormat
         var chests = new List<JournalChest>();
         var cells = new List<JournalItem>();
         string key = null;
+        // Stryker disable once String : only read after a chest line has set it
         string world = string.Empty;
         int width = 0, height = 0;
         byte[] items = null;
         bad = 0;
+        // Stryker disable once String : a missing text holds no chest line either way
         foreach (string raw in (text ?? string.Empty).Split('\n'))
         {
             string line = raw.TrimEnd('\r');
@@ -161,6 +163,7 @@ internal static class JournalFormat
     private static void Flush(List<JournalChest> chests, string key, int width, int height, byte[] items,
         List<JournalItem> cells, string world)
     {
+        // Stryker disable once Logical : key and items are always set or cleared together
         bool added = key != null && items != null;
         if (added)
         {
