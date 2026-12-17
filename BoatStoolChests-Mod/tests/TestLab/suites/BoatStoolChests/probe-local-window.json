@@ -23,7 +23,7 @@
     { "do": "hook", "name": "BoatStoolChests.local.gone", "expect": "window gone True, closes 1", "label": "closing removed the window" },
     { "do": "use", "block": "boatFilledLand" },
     { "do": "hook", "name": "BoatStoolChests.s1.openLocal", "args": { "ship": "ship" }, "expect": "opened", "label": "the vanilla boat chest for comparison" },
-    { "do": "wait", "seconds": 2 },
+    { "do": "wait", "seconds": 2 }, { "do": "screenshot", "name": "stool-chest-open" },
     { "do": "pressKey", "key": "PageUp", "label": "GameProbe picture of the vanilla boat chest (icons for comparison)" },
     { "do": "wait", "seconds": 3 },
     { "do": "hook", "name": "BoatStoolChests.s1.close", "expect": "closed" },

@@ -136,11 +136,13 @@ internal static class WindowTestHooks
     private static string ContainerOpen()
     {
         bool open = InventoryGui.instance != null && InventoryGui.instance.IsContainerOpen();
-        string name = open
-            ? (AccessTools.Field(typeof(InventoryGui), "m_currentContainer")
-                ?.GetValue(InventoryGui.instance) as Container)?.name
-            : "-";
-        string result = $"container open {open}" + (open ? $" ({name})" : string.Empty);
+        Container current = open
+            ? AccessTools.Field(typeof(InventoryGui), "m_currentContainer")
+                ?.GetValue(InventoryGui.instance) as Container
+            : null;
+        string name = current != null ? current.name : "-";
+        string kind = current != null && ReferenceEquals(current, LocalChestWindow.Chest) ? "mod window" : "vanilla";
+        string result = $"container open {open}" + (open ? $" ({name}, {kind})" : string.Empty);
         ModLog.Verbose($"WindowTestHooks.ContainerOpen: returns {result}");
         return result;
     }

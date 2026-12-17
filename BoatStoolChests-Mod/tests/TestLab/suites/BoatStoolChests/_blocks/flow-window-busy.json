@@ -45,7 +45,7 @@
                   {
                       "do":  "wait",
                       "seconds":  3
-                  },
+                  }, { "do": "screenshot", "name": "stool-chest-open" },
                   {
                       "do":  "hook",
                       "name":  "BoatStoolChests.window.state",
@@ -79,7 +79,7 @@
                   {
                       "do":  "wait",
                       "seconds":  3
-                  },
+                  }, { "do": "screenshot", "name": "stool-chest-open" },
                   {
                       "do":  "hook",
                       "name":  "BoatStoolChests.window.state",
