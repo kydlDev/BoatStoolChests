@@ -112,7 +112,8 @@ public class SuiteRulesTests
     [Test]
     public void NoTestLabScreenshots()
     {
-        foreach (string f in TestFiles())
+        // every suite file, shared _blocks and _functions too: a step there runs in every test that uses it
+        foreach (string f in Directory.GetFiles(SuiteDir, "*.json", SearchOption.AllDirectories))
         {
             Assert.That(Regex.IsMatch(File.ReadAllText(f), @"""do""\s*:\s*""screensho" +
                                                            @"t"""), Is.False,

@@ -36,7 +36,7 @@
                   {
                       "do":  "wait",
                       "seconds":  3
-                  }, { "do": "screenshot", "name": "stool-chest-open" },
+                  }, { "do": "pressKey", "key": "PageUp", "label": "GameProbe picture" }, { "do": "wait", "seconds": 1 },
                   {
                       "do":  "hook",
                       "name":  "BoatStoolChests.window.state",
