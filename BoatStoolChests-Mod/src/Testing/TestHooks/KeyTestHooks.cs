@@ -1,5 +1,7 @@
 // KeyTestHooks.cs - DrakesTestLab hooks for the key press tests: aim the player at a seat, read sat / open.
 
+using System;
+using System.Linq;
 using BoatStoolChests.Integrations.Valheim;
 using HarmonyLib;
 using KydlCore.Common;
@@ -41,10 +43,35 @@ internal static class KeyTestHooks
             GameObject hovered = player.GetHoverObject();
             Chair seen = hovered != null ? hovered.GetComponentInParent<Chair>() : null;
             result = $"hover seat {seen == chair} ({(hovered != null ? hovered.name : "nothing")})";
+            LogRay(chair, player);
         }
 
         ModLog.Verbose($"KeyTestHooks.Aim: kind {kind}, index {index}, returns {result}");
         return result;
+    }
+
+    /// Logs the colliders on the ray the game's hover code casts (camera, forward, 50 m), nearest first.
+    private static bool LogRay(Chair chair, Player player)
+    {
+        Transform cam = GameCamera.instance.transform;
+        int mask = LayerMask.GetMask("item", "piece", "piece_nonsolid", "Default", "static_solid", "Default_small",
+            "character", "character_net", "terrain", "vehicle", "character_ghost");
+        RaycastHit[] hits = Physics.RaycastAll(cam.position, cam.forward, 50f, mask);
+        Array.Sort(hits, (a, b) => a.distance.CompareTo(b.distance));
+        string list = string.Join("; ", hits.Take(6).Select(Describe));
+        string layer = LayerMask.LayerToName(chair.gameObject.layer);
+        ModLog.Info(
+            $"KeyTestHooks.LogRay: camera {cam.position}, forward {cam.forward}, eye {player.m_eye.position}, " +
+            $"seat {chair.name} at {chair.transform.position} layer {layer}, {hits.Length} hits: {list}");
+        return hits.Length > 0;
+    }
+
+    private static string Describe(RaycastHit hit)
+    {
+        Collider shape = hit.collider;
+        string body = shape.attachedRigidbody != null ? shape.attachedRigidbody.name : "<none>";
+        return $"{shape.transform.parent?.name}/{shape.name} {LayerMask.LayerToName(shape.gameObject.layer)} " +
+               $"{hit.distance:F2}m trigger {shape.isTrigger} body {body}";
     }
 
     /// "attached False, open True".

@@ -10,7 +10,8 @@ using UnityEngine;
 namespace BoatStoolChests.Integrations.Valheim;
 
 /// <summary>
-///     Reads [Controls] Open Stool Chest Key through ZInput. The game's own "alternative" key is not used for the
+///     Reads [Controls] Open Stool Chest Key like other BepInEx mods: the KeyboardShortcut's own IsDown / IsPressed
+///     (BepInEx input, modifiers included). The game's own "alternative" key is not used for the
 ///     keyboard: it may be bound to anything, so the hover text could name a key that does nothing.
 /// </summary>
 internal static class StoolKey
@@ -21,7 +22,7 @@ internal static class StoolKey
     internal static bool Held()
     {
         KeyboardShortcut key = Bound;
-        bool held = key.MainKey != KeyCode.None && ZInput.GetKey(key.MainKey) && key.Modifiers.All(Down);
+        bool held = key.MainKey != KeyCode.None && key.IsPressed();
         ModLog.Every("StoolKey.Held", 5f, $"StoolKey.Held: returns {held}");
         return held;
     }
@@ -30,7 +31,7 @@ internal static class StoolKey
     internal static bool Pressed()
     {
         KeyboardShortcut key = Bound;
-        bool pressed = key.MainKey != KeyCode.None && ZInput.GetKeyDown(key.MainKey) && key.Modifiers.All(Down);
+        bool pressed = key.MainKey != KeyCode.None && key.IsDown();
         ModLog.Every("StoolKey.Pressed", 5f, $"StoolKey.Pressed: returns {pressed}");
         return pressed;
     }
@@ -43,12 +44,5 @@ internal static class StoolKey
             : KeyLabel.Of(Bound.MainKey.ToString(), Bound.Modifiers.Select(m => m.ToString()));
         ModLog.Every("StoolKey.Label", 5f, $"StoolKey.Label: returns {label}");
         return label;
-    }
-
-    private static bool Down(KeyCode code)
-    {
-        bool down = ZInput.GetKey(code);
-        ModLog.Every("StoolKey.Down", 5f, $"StoolKey.Down({code}): returns {down}");
-        return down;
     }
 }
