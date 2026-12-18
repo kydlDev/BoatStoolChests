@@ -1,6 +1,7 @@
 // ChairWindowPatch.cs - Harmony patches on Chair: Shift+E on a stool or the mast of a boat opens the chest window.
 // kydl:read-only-observer - the patch only compares the player who pressed Shift+E; it never drives a creature.
 
+using System.Collections.Generic;
 using BoatStoolChests.Integrations.Valheim;
 using HarmonyLib;
 using KydlCore.Common;
@@ -44,10 +45,27 @@ internal static class ChairHoverPatch
         if (StoolKeyWatcher.IsInReach(__instance, Player.m_localPlayer) &&
             StoolWindowClient.IsBoatSeat(__instance, out bool mast))
         {
-            string what = mast ? "boat inventory" : "stool chest";
+            string what = mast ? "boat inventory" : "stool chest " + StoolNumber(__instance);
             __result += $"\n[<color=yellow><b>{StoolKey.Label()}</b></color>] {what}";
         }
 
         ModLog.Every("ChairHoverPatch.Postfix", 5d, $"ChairHoverPatch.Postfix: returns {__result.Length} characters");
+    }
+
+    // the stool order of a boat does not change: looked up once per stool, the hover text asks every frame
+    private static readonly Dictionary<int, int> Numbers = new();
+
+    /// The number of the stool on its boat (1, 2, 3 ...), the same number as its chest slot.
+    private static int StoolNumber(Chair chair)
+    {
+        int id = chair.GetInstanceID();
+        if (!Numbers.TryGetValue(id, out int number))
+        {
+            number = StoolWindowClient.SeatView(chair, out _, out int view) ? view : 0;
+            Numbers[id] = number;
+        }
+
+        ModLog.Every("ChairHoverPatch.StoolNumber", 5d, $"ChairHoverPatch.StoolNumber: returns {number}");
+        return number;
     }
 }
