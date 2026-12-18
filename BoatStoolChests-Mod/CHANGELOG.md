@@ -1,10 +1,11 @@
 # Changelog
 
 ## 1.0.0
-- Unit tests: 149
+- Unit tests: 154
 - Integration tests: 91
 - TestLab tests: 84
 - Visual tests: 1
+- A boat chest that another mod resizes while the game runs is noticed within two seconds, in both directions: the stool chests, the F6 page and the server follow.
 - On a dedicated server without the mod that enlarges the boat chest, an admin's game tells the server the size of the boat chest. The server takes it only from an admin and keeps it, so the stool chests get the same size there.
 - General > Stool Chest Size Follows Boat Chest (default on): off keeps the stool chests at the smallest size of the boat. Items that no longer fit go into cargo crates after you confirm.
 - General > Enable Stool Chest Crafting is always in the config; it only works while a mod that crafts from chests is active.

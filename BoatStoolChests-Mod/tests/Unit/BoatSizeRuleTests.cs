@@ -50,6 +50,51 @@ public class BoatSizeRuleTests
         Assert.That(bad + bad2, Is.EqualTo(0));
     }
 
+    private static (SlotSize, SlotSize, SlotSize)? Before(SlotSize fields, SlotSize inventory, SlotSize result)
+    {
+        return (fields, inventory, result);
+    }
+
+    [Test]
+    public void Pick_FirstReadTakesTheBiggerOfBoth()
+    {
+        SlotSize size = BoatSizeRule.Pick(null, new SlotSize(8, 4), new SlotSize(8, 30));
+        Assert.That((size.Width, size.Height), Is.EqualTo((8, 30)));
+    }
+
+    [Test]
+    public void Pick_ShrinkOfTheFieldsOnlyIsFollowed()
+    {
+        var was = new SlotSize(8, 30);
+        SlotSize size = BoatSizeRule.Pick(Before(was, was, was), new SlotSize(8, 6), was);
+        Assert.That((size.Width, size.Height), Is.EqualTo((8, 6)));
+    }
+
+    [Test]
+    public void Pick_ShrinkOfTheInventoryOnlyIsFollowed()
+    {
+        var was = new SlotSize(8, 30);
+        SlotSize size = BoatSizeRule.Pick(Before(was, was, was), was, new SlotSize(8, 6));
+        Assert.That((size.Width, size.Height), Is.EqualTo((8, 6)));
+    }
+
+    [Test]
+    public void Pick_NothingMovedKeepsTheLastAnswer()
+    {
+        var fields = new SlotSize(8, 4);
+        var inventory = new SlotSize(8, 30);
+        SlotSize size = BoatSizeRule.Pick(Before(fields, inventory, new SlotSize(8, 6)), fields, inventory);
+        Assert.That((size.Width, size.Height), Is.EqualTo((8, 6)));
+    }
+
+    [Test]
+    public void Pick_BothMovedTakesTheBigger()
+    {
+        var was = new SlotSize(8, 4);
+        SlotSize size = BoatSizeRule.Pick(Before(was, was, was), new SlotSize(10, 6), new SlotSize(9, 8));
+        Assert.That((size.Width, size.Height), Is.EqualTo((10, 8)));
+    }
+
     [Test]
     public void Format_SortsByPrefabHash()
     {
