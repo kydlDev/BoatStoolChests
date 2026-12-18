@@ -50,7 +50,9 @@ internal static class LocalChestWindow
             }
         }
 
-        ModLog.Verbose($"LocalChestWindow.Open: {name} {width}x{height}, returns {shown}");
+        int held = Chest?.GetInventory()?.NrOfItems() ?? -1;
+        ModLog.Verbose($"LocalChestWindow.Open: {name} {width}x{height}, given {items?.Length ?? 0} bytes, " +
+                       $"the window holds {held} stacks, returns {shown}");
         return shown;
     }
 
