@@ -4,10 +4,8 @@ using System.Collections;
 using System.Reflection;
 using BepInEx.Configuration;
 using BoatStoolChests.Core;
-using BoatStoolChests.Integrations.Valheim;
 using KydlCore.Common;
 using UnityEngine;
-using UnityEngine.Rendering;
 
 namespace BoatStoolChests.Configuration;
 

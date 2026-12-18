@@ -1,5 +1,6 @@
 // StoolResize.cs - the stool chests get smaller (Stool Chest Size Follows Boat Chest switched off): ask, then crates.
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using BepInEx.Configuration;
@@ -7,6 +8,7 @@ using BoatStoolChests.Configuration;
 using BoatStoolChests.Features.StoolChests.Domain;
 using KydlCore.Common;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace BoatStoolChests.Integrations.Valheim;
 
@@ -86,9 +88,9 @@ internal static class StoolResize
     {
         var kept = new List<ItemDrop.ItemData>();
         var overflow = new List<ItemDrop.ItemData>();
-        List<RepackItem> repack = items.Select(BoatSlots.ToRepack).ToList();
-        int width = System.Math.Max(1, size.Width);
-        int room = System.Math.Max(1, System.Math.Max(items.Count, size.Cells));
+        var repack = items.Select(BoatSlots.ToRepack).ToList();
+        int width = Math.Max(1, size.Width);
+        int room = Math.Max(1, Math.Max(items.Count, size.Cells));
         List<RepackPlace> laid = ChestRepack.Plan(repack, width, room);
         for (int i = 0; i < laid.Count; i++)
         {
@@ -107,7 +109,7 @@ internal static class StoolResize
     {
         List<(ZDO Ship, int Slot, List<ItemDrop.ItemData> Stacks)> over = Overflowing();
         int stacks = over.Sum(o => o.Stacks.Count);
-        bool dedicated = SystemInfo.graphicsDeviceType == UnityEngine.Rendering.GraphicsDeviceType.Null;
+        bool dedicated = SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null;
         if (over.Count == 0)
         {
             ModLog.Info($"StoolResize: the stool chests changed size, {over.Count} chests over, every item has a cell");

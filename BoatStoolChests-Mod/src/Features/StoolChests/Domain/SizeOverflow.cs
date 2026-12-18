@@ -1,5 +1,6 @@
 // SizeOverflow.cs - pure rule: which stacks of a chest no longer have a cell when the chest gets smaller.
 
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using BoatStoolChests.Core;
@@ -17,10 +18,10 @@ internal static class SizeOverflow
     /// The merged stacks (source item, stack, cell) that sit beyond the last row of a width x height chest.
     internal static List<RepackPlace> Beyond(IReadOnlyList<RepackItem> items, int width, int height)
     {
-        int cells = System.Math.Max(0, width) * System.Math.Max(0, height);
-        int room = System.Math.Max(items.Count, cells);
-        List<RepackPlace> laid = ChestRepack.Plan(items, System.Math.Max(1, width), System.Math.Max(1, room));
-        List<RepackPlace> beyond = laid.Skip(cells).ToList();
+        int cells = Math.Max(0, width) * Math.Max(0, height);
+        int room = Math.Max(items.Count, cells);
+        List<RepackPlace> laid = ChestRepack.Plan(items, Math.Max(1, width), Math.Max(1, room));
+        var beyond = laid.Skip(cells).ToList();
         if (RuleLog.IsOn())
         {
             RuleLog.Verbose($"SizeOverflow.Beyond(items={items.Count}, {width}x{height}): returns {beyond.Count}");
