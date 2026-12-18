@@ -16,14 +16,6 @@ internal sealed class StoolKeyWatcher : MonoBehaviour
     private static readonly Func<Chair, Humanoid, bool> InReach =
         AccessTools.MethodDelegate<Func<Chair, Humanoid, bool>>(AccessTools.Method(typeof(Chair), "InUseDistance"));
 
-    /// The same reach the game asks for Use: far away the hover shows no key and the key does nothing.
-    internal static bool IsInReach(Chair chair, Humanoid human)
-    {
-        bool near = chair != null && human != null && InReach(chair, human);
-        ModLog.Every("StoolKeyWatcher.IsInReach", 5f, $"StoolKeyWatcher.IsInReach: returns {near}");
-        return near;
-    }
-
     private void Update()
     {
         Player player = Player.m_localPlayer;
@@ -43,5 +35,13 @@ internal sealed class StoolKeyWatcher : MonoBehaviour
         bool used = near && StoolWindowClient.TryStart(chair, false);
         ModLog.Info($"Stool chest key: looking at {(hovered != null ? hovered.name : "nothing")}, seat " +
                     $"{chair != null}, in reach {near}, opened {used}");
+    }
+
+    /// The same reach the game asks for Use: far away the hover shows no key and the key does nothing.
+    internal static bool IsInReach(Chair chair, Humanoid human)
+    {
+        bool near = chair != null && human != null && InReach(chair, human);
+        ModLog.Every("StoolKeyWatcher.IsInReach", 5f, $"StoolKeyWatcher.IsInReach: returns {near}");
+        return near;
     }
 }

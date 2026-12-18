@@ -1,4 +1,4 @@
-﻿// StoolKey.cs - the player's own key for the stool chests: is it held, was it pressed on a seat, and how it reads.
+// StoolKey.cs - the player's own key for the stool chests: is it held, was it pressed on a seat, and how it reads.
 
 using BoatStoolChests.Configuration;
 using KydlCore.Common;

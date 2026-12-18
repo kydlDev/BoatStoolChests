@@ -1,4 +1,4 @@
-﻿{
+{
   "params": { "prefab": "Karve" },
   "steps": [
     { "do": "hook", "name": "BoatStoolChests.window.reset", "expect": "reset" },
@@ -20,7 +20,7 @@
     { "do": "hook", "name": "BoatStoolChests.keys.aim", "args": { "ship": "ship", "kind": "stool", "index": 0 } },
     { "do": "wait", "seconds": 1 },
     { "do": "hook", "name": "BoatStoolChests.keys.aim", "args": { "ship": "ship", "kind": "stool", "index": 0 }, "contains": "hover seat True", "label": "the player looks at stool 0" },
-    { "do": "pressKey", "key": "LeftShift", "down": false, "frames": 60 }, { "do": "wait", "seconds": 0.3 }, { "do": "pressKey", "key": "E" },
+    { "do": "holdKey", "key": "LeftShift" }, { "do": "wait", "seconds": 0.3 }, { "do": "pressKey", "key": "E" }, { "do": "holdKey", "key": "LeftShift", "on": false },
     { "do": "wait", "seconds": 2 },
     { "do": "hook", "name": "BoatStoolChests.keys.state", "contains": "attached False, open True", "label": "Shift+E opens the stool chest" },
     { "do": "pressKey", "key": "PageUp", "label": "GameProbe picture: Shift+E opens the stool chest" },
@@ -31,7 +31,7 @@
     { "do": "hook", "name": "BoatStoolChests.keys.aim", "args": { "ship": "ship", "kind": "stool", "index": 0 } },
     { "do": "wait", "seconds": 1 },
     { "do": "hook", "name": "BoatStoolChests.keys.aim", "args": { "ship": "ship", "kind": "stool", "index": 0 }, "contains": "hover seat True", "label": "the player looks at stool 0" },
-    { "do": "pressKey", "key": "LeftShift", "down": false, "frames": 60 }, { "do": "wait", "seconds": 0.3 }, { "do": "pressKey", "button": "Use" },
+    { "do": "holdKey", "key": "LeftShift" }, { "do": "wait", "seconds": 0.3 }, { "do": "pressKey", "button": "Use" }, { "do": "holdKey", "key": "LeftShift", "on": false },
     { "do": "wait", "seconds": 2 },
     { "do": "hook", "name": "BoatStoolChests.keys.state", "contains": "attached False", "label": "Use with Shift held does not sit down" },
     { "do": "pressKey", "key": "PageUp", "label": "GameProbe picture: Use with Shift held does not sit down" },
@@ -55,7 +55,7 @@
     { "do": "hook", "name": "BoatStoolChests.keys.aim", "args": { "ship": "ship", "kind": "stool", "index": 0 } },
     { "do": "wait", "seconds": 1 },
     { "do": "hook", "name": "BoatStoolChests.keys.aim", "args": { "ship": "ship", "kind": "stool", "index": 0 }, "contains": "hover seat True", "label": "the player looks at stool 0" },
-    { "do": "pressKey", "key": "LeftShift", "down": false, "frames": 60 }, { "do": "wait", "seconds": 0.3 }, { "do": "pressKey", "key": "E" },
+    { "do": "holdKey", "key": "LeftShift" }, { "do": "wait", "seconds": 0.3 }, { "do": "pressKey", "key": "E" }, { "do": "holdKey", "key": "LeftShift", "on": false },
     { "do": "wait", "seconds": 2 },
     { "do": "hook", "name": "BoatStoolChests.keys.state", "contains": "open False", "label": "Shift+E no longer opens it" },
     { "do": "pressKey", "key": "PageUp", "label": "GameProbe picture: Shift+E no longer opens it" },

@@ -1,4 +1,4 @@
-﻿{
+{
     "name":  "probe-crate-follow",
     "description":  "Finding D-020 (kept as a characterization): a cargo crate created by hand as a child of a sailing Karve does not survive; the test passes only while that stays true",
     "timeout":  480,

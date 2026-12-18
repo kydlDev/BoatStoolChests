@@ -2,6 +2,7 @@
 
 using System;
 using System.Linq;
+using BoatStoolChests.Integrations.Harmony;
 using BoatStoolChests.Integrations.Valheim;
 using HarmonyLib;
 using KydlCore.Common;
@@ -40,6 +41,7 @@ internal static class KeyTestHooks
             // the game rebuilds the look direction from these two every frame
             LookYaw(player) = Quaternion.Euler(0f, look.y, 0f);
             LookPitch(player) = Mathf.DeltaAngle(0f, look.x);
+            ForcedHoverPatch.Forced = chair.gameObject;
             GameObject hovered = player.GetHoverObject();
             Chair seen = hovered != null ? hovered.GetComponentInParent<Chair>() : null;
             result = $"hover seat {seen == chair} ({(hovered != null ? hovered.name : "nothing")})";

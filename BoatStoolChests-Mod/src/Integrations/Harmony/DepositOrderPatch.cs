@@ -11,8 +11,8 @@ namespace BoatStoolChests.Integrations.Harmony;
 
 /// <summary>
 ///     Inventory.AddItem asks FindEmptySlot(topFirst) for a cell, and the game answers "from the bottom" for most
-///     items. In the window of a stool chest or the mast overview the player picks the direction
-///     ([General] Deposit Order). Every other inventory is left alone.
+///     items. In the window of a stool chest or the mast overview the player picks the direction ([General] Deposit
+///     Order). Every other inventory is left alone.
 /// </summary>
 [HarmonyPatch(typeof(Inventory), "FindEmptySlot")]
 internal static class DepositOrderPatch
