@@ -19,13 +19,9 @@ internal static class ChairInteractPatch
     {
         bool run = true;
         bool local = human != null && human == Player.m_localPlayer;
-        if (local && StoolKey.Held() && StoolWindowClient.IsBoatSeat(__instance, out _))
-        {
-            // the stool chest key includes the use key: StoolKeyWatcher opens the chest, the player does not sit
-            __result = false;
-            run = false;
-        }
-        else if (local && alt && ZInput.IsGamepadActive() && StoolWindowClient.TryStart(__instance, hold))
+        // the keyboard key needs no check here: KyKey holds back the game's Use while it is held (StoolKeyWatcher opens
+        // the chest), so the player does not sit down
+        if (local && alt && ZInput.IsGamepadActive() && StoolWindowClient.TryStart(__instance, hold))
         {
             __result = true;
             run = false;

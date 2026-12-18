@@ -10,19 +10,16 @@ using UnityEngine;
 
 namespace BoatStoolChests.Integrations.Valheim;
 
-/// <summary>Watches the key every frame; the game's own input rules (chat, console, menus) still apply.</summary>
+/// <summary>Watches the key every frame; KyKey ignores it while chat, console or a menu has the input.</summary>
 internal sealed class StoolKeyWatcher : MonoBehaviour
 {
-    private static readonly Func<Player, bool> TakesInput =
-        AccessTools.MethodDelegate<Func<Player, bool>>(AccessTools.Method(typeof(Player), "TakeInput"));
-
     private static readonly Func<Chair, Humanoid, bool> InReach =
         AccessTools.MethodDelegate<Func<Chair, Humanoid, bool>>(AccessTools.Method(typeof(Chair), "InUseDistance"));
 
     private void Update()
     {
         Player player = Player.m_localPlayer;
-        bool pressed = player != null && StoolKey.Pressed() && TakesInput(player);
+        bool pressed = player != null && StoolKey.Pressed();
         ModLog.Every("StoolKeyWatcher.Update", RuleLog.StatusSeconds,
             $"StoolKeyWatcher.Update: watching for the stool chest key, player {player != null}");
         if (!pressed)

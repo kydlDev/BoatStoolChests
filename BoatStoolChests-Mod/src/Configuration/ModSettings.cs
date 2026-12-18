@@ -40,7 +40,7 @@ internal static class ModSettings
     internal static bool StoolCraftingOn => On && StoolCrafting != null && StoolCrafting.Value;
 
     // [Controls] each player's own; not decided by the server
-    internal static ConfigEntry<KeyboardShortcut> StoolChestKey { get; private set; }
+    internal static KyKey StoolChestKey { get; private set; }
 
     // [DebugLog]
     internal static ConfigEntry<bool> DebugLog { get; private set; }
@@ -131,10 +131,10 @@ internal static class ModSettings
             ConfigOrder.First(
                 "Switches the whole mod on / off while playing. Off: no effects from this mod; things already built " +
                 "stay in the world."));
-        StoolChestKey = c.Bind("Controls", "Open Stool Chest Key",
+        StoolChestKey = KyKey.Bind(c, "Controls", "Open Stool Chest Key",
             new KeyboardShortcut(KeyCode.E, KeyCode.LeftShift),
             "Look at a stool or the mast of a boat and press this to open its chest. A controller uses the game's " +
-            "alternative interact.");
+            "alternative interact").BlockingVanillaUse();
         DebugLog = c.Bind("DebugLog", "Enable", false,
             "Writes detailed lines about everything the mod does to the BepInEx log (for bug reports). Leave off " +
             "while playing normally.");

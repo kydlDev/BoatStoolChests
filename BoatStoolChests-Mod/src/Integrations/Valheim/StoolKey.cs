@@ -1,37 +1,22 @@
 ﻿// StoolKey.cs - the player's own key for the stool chests: is it held, was it pressed on a seat, and how it reads.
 
-using System.Linq;
-using BepInEx.Configuration;
 using BoatStoolChests.Configuration;
-using BoatStoolChests.Features.StoolChests.Domain;
 using KydlCore.Common;
-using UnityEngine;
 
 namespace BoatStoolChests.Integrations.Valheim;
 
 /// <summary>
-///     Reads [Controls] Open Stool Chest Key like other BepInEx mods: the KeyboardShortcut's own IsDown / IsPressed
-///     (BepInEx input, modifiers included). The game's own "alternative" key is not used for the
-///     keyboard: it may be bound to anything, so the hover text could name a key that does nothing.
+///     The key is KydlCore's <see cref="KyKey" /> ([Controls] Open Stool Chest Key, Shift+E by default): the shortcut's
+///     own IsDown / IsPressed, only while the game takes input, and the game's own Use is held back while it is held
+///     (KyKey.BlockingVanillaUse), so the player does not also sit down. The game's own "alternative" key is not used
+///     for the keyboard: it may be bound to anything, so the hover text could name a key that does nothing.
 /// </summary>
 internal static class StoolKey
 {
-    private static KeyboardShortcut Bound => ModSettings.StoolChestKey.Value;
-
-    /// Every key of the combination is down right now.
-    internal static bool Held()
-    {
-        KeyboardShortcut key = Bound;
-        bool held = key.MainKey != KeyCode.None && key.IsPressed();
-        ModLog.Every("StoolKey.Held", 5f, $"StoolKey.Held: returns {held}");
-        return held;
-    }
-
     /// The key went down this frame while the keys held with it were down.
     internal static bool Pressed()
     {
-        KeyboardShortcut key = Bound;
-        bool pressed = key.MainKey != KeyCode.None && key.IsDown();
+        bool pressed = ModSettings.StoolChestKey.Pressed();
         ModLog.Every("StoolKey.Pressed", 5f, $"StoolKey.Pressed: returns {pressed}");
         return pressed;
     }
@@ -41,7 +26,7 @@ internal static class StoolKey
     {
         string label = ZInput.IsGamepadActive()
             ? Localization.instance.Localize("$KEY_AltPlace + $KEY_Use")
-            : KeyLabel.Of(Bound.MainKey.ToString(), Bound.Modifiers.Select(m => m.ToString()));
+            : ModSettings.StoolChestKey.Label();
         ModLog.Every("StoolKey.Label", 5f, $"StoolKey.Label: returns {label}");
         return label;
     }
