@@ -40,7 +40,7 @@ internal static class ModSettings
     internal static bool StoolCraftingOn => On && StoolCrafting != null && StoolCrafting.Value;
 
     /// [General] Deposit Order: where an item lands in a stool chest window when no cell is chosen.
-    internal static ConfigEntry<DepositOrder> DepositOrder { get; private set; }
+    internal static ConfigEntry<string> DepositOrder { get; private set; }
 
     // [Controls] each player's own; not decided by the server
     internal static KyKey StoolChestKey { get; private set; }
@@ -134,10 +134,11 @@ internal static class ModSettings
             ConfigOrder.First(
                 "Switches the whole mod on / off while playing. Off: no effects from this mod; things already built " +
                 "stay in the world."));
-        DepositOrder = c.Bind("General", "Deposit Order", Core.DepositOrder.FromTop,
+        DepositOrder = c.Bind("General", "Deposit Order", DepositOrders.FromTop, new ConfigDescription(
             "Where an item goes in a stool chest or the boat overview when you store it without picking a cell " +
-            "(store all, shift click, picking it up into the chest). FromTop: the first free cell from the top. " +
-            "FromBottom: the first free cell from the bottom. Game: the game decides per item.");
+            "(store all, shift click, picking it up into the chest). From Top: the first free cell from the top. " +
+            "From Bottom: the first free cell from the bottom. Game: the game decides per item.",
+            new AcceptableValueList<string>(DepositOrders.Names)));
         StoolChestKey = KyKey.Bind(c, "Controls", "Open Stool Chest Key",
             new KeyboardShortcut(KeyCode.E, KeyCode.LeftShift),
             "Look at a stool or the mast of a boat and press this to open its chest. A controller uses the game's " +

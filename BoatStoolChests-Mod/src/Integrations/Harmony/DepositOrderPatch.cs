@@ -20,7 +20,9 @@ internal static class DepositOrderPatch
     [HarmonyPrefix]
     private static void Prefix(Inventory __instance, ref bool topFirst)
     {
-        DepositOrder order = ModSettings.DepositOrder != null ? ModSettings.DepositOrder.Value : DepositOrder.Game;
+        DepositOrder order = ModSettings.DepositOrder != null
+            ? DepositOrders.Parse(ModSettings.DepositOrder.Value)
+            : DepositOrder.Game;
         bool ours = order != DepositOrder.Game && LocalChestWindow.Chest != null &&
                     LocalChestWindow.Chest.GetInventory() == __instance;
         if (ours)

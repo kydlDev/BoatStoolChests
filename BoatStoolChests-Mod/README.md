@@ -35,7 +35,7 @@ The F6 menu has a **Chests** page: the boat you are on and how full each chest i
 | Section | Setting | Default | What it does |
 |---------|---------|---------|--------------|
 | General | Enable Mod | true | Switches the whole mod on / off while playing |
-| General | Deposit Order | FromTop | Where an item goes in a stool chest or the boat overview when stored without picking a cell: FromTop, FromBottom or Game (the game decides per item) |
+| General | Deposit Order | From Top | Where an item goes in a stool chest or the boat overview when stored without picking a cell: From Top, From Bottom or Game (the game decides per item) |
 | General | Enable Stool Chest Crafting | false | Only with a mod that crafts from chests: it also takes from the stool chests |
 | DebugLog | Enable | false | Detailed lines in the BepInEx log for bug reports |
 
