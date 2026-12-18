@@ -267,7 +267,8 @@ internal static class VanillaChestViews
         {
             GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefabHash) : null;
             layout = prefab != null && BoatIdentity.SupportedBoatNames.Contains(prefab.name)
-                ? ShipLayout.From(prefab, StoolChestSize.ReadBoatChest(prefab), StoolChestSize.ReadBoatChest(prefab))
+                ? ShipLayout.From(prefab, BoatSizeSync.Apply(prefabHash, StoolChestSize.ReadBoatChest(prefab)),
+                    StoolChestSize.ReadBoatChest(prefab))
                 : null;
             Layouts[prefabHash] = layout;
         }
@@ -276,7 +277,9 @@ internal static class VanillaChestViews
         ZNetView live = layout != null && ZNetScene.instance != null ? ZNetScene.instance.FindInstance(ship) : null;
         if (live != null)
         {
-            Vector2i size = StoolChestSize.ReadBoatChest(live.gameObject);
+            Vector2i seen = StoolChestSize.ReadBoatChest(live.gameObject);
+            BoatSizeSync.Report(prefabHash, seen);
+            Vector2i size = BoatSizeSync.Apply(prefabHash, seen);
             if (size.x > 0 && (size.x != layout.Sizes[0].Width || size.y != layout.Sizes[0].Height))
             {
                 GameObject own = ZNetScene.instance.GetPrefab(prefabHash);
