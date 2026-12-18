@@ -14,12 +14,25 @@ namespace BoatStoolChests.Integrations.Valheim;
 ///     Decision D-040 (user, 2026-12-18): switching [General] Stool Chest Size Follows Boat Chest off makes the stool
 ///     chests smaller. When a chest holds more stacks than the smaller size has cells, the player is asked first; on
 ///     yes the stacks beyond the last cell go into cargo crates that float where the boat is (never deleted), on no the
-///     setting goes back. Runs where the world is (a host or single player); a dedicated server has nobody to ask and
-///     applies the change.
+///     setting goes back. The host or single player is asked with the exact count. On a server the admin who changes
+///     the setting is asked (without a count, the client has no chests); the dedicated server applies the synced value.
 /// </summary>
 internal static class StoolResize
 {
     private static bool _quiet;
+    private static bool _last = true;
+
+    /// An admin on a server changed the setting: the server holds the chests and applies it, the admin confirms.
+    private static void AskAdmin()
+    {
+        UnifiedPopup.Push(new YesNoPopup(Loc.T("boatstoolchests_resize_title"), Loc.T("boatstoolchests_resize_admin"),
+            UnifiedPopup.Pop, () =>
+            {
+                UnifiedPopup.Pop();
+                Revert();
+            }, false));
+        ModLog.Verbose($"StoolResize.AskAdmin: asked, last value {_last}");
+    }
 
     /// Reacts to a changed setting: only Stool Chest Size Follows Boat Chest matters here.
     internal static void OnSettingChanged(ConfigEntryBase changed)
@@ -28,14 +41,21 @@ internal static class StoolResize
         if (mine)
         {
             VanillaChestViews.ResetLayouts();
+            bool now = ModSettings.StoolSizeFollows.Value;
+            bool shrinks = _last && !now; // an echo of the same value (the server syncing it back) asks nothing
+            _last = now;
             bool world = ZNet.instance != null && ZNet.instance.IsServer() && ZDOMan.instance != null;
             if (world)
             {
                 Decide();
             }
+            else if (shrinks && ZNet.instance != null && ZNet.instance.LocalPlayerIsAdminOrHost())
+            {
+                AskAdmin();
+            }
         }
 
-        ModLog.Verbose($"StoolResize.OnSettingChanged: {changed?.Definition.Key}, handled {mine}");
+        ModLog.Verbose($"StoolResize.OnSettingChanged: {changed?.Definition.Key}, handled {mine}, last {_last}");
     }
 
     /// The stacks every stool chest holds beyond its cells now: (ship, slot, the stacks).
@@ -94,8 +114,8 @@ internal static class StoolResize
         }
         else if (dedicated || !UnifiedPopup.IsAvailable())
         {
-            ModLog.Warn($"StoolResize: nobody to ask on this machine, {stacks} stack(s) of {over.Count} chest(s) go " +
-                        "into cargo crates");
+            ModLog.Warn($"StoolResize: the admin confirmed on the client, {stacks} stack(s) of {over.Count} " +
+                        "chest(s) go into cargo crates");
             Apply(over);
         }
         else
@@ -128,6 +148,7 @@ internal static class StoolResize
     {
         _quiet = true;
         ModSettings.StoolSizeFollows.Value = true;
+        _last = true;
         _quiet = false;
         VanillaChestViews.ResetLayouts();
         bool follows = ModSettings.StoolSizeFollows.Value;

@@ -21,6 +21,11 @@ internal static class UiText
             "{stacks} stack(s) in {chests} stool chest(s) do not fit the smaller size. If you go on, they are put " +
             "into cargo crates that float where the boat is. Nothing is deleted. Go on?"
         },
+        {
+            "boatstoolchests_resize_admin",
+            "Smaller stool chests apply on the server. Stacks that do not fit the smaller size are put into cargo " +
+            "crates that float where each boat is. Nothing is deleted. Go on?"
+        },
         { "boatstoolchests_tab_settings", "Settings" },
         { "boatstoolchests_tab_chests", "Chests" },
         { "boatstoolchests_page_boat", "The boat you are on" },
