@@ -53,7 +53,12 @@ internal static class LocalContainers
         var instances = (Dictionary<ZDO, ZNetView>)AccessTools.Field(typeof(ZNetScene), "m_instances")
             .GetValue(ZNetScene.instance);
         bool listed = instances.Remove(zdo);
-        ModLog.Verbose($"LocalContainers.Create: {hostName} {width}x{height}, removed from ZNetScene {listed}");
+        // Container loads its items in CheckForChanges, one frame after Awake, and Load() does nothing while the
+        // container is in use. The window is shown in this same frame (in use), so the items would never load:
+        // load them now, before the window is shown
+        bool loaded = (bool)AccessTools.Method(typeof(Container), "Load").Invoke(container, null);
+        ModLog.Verbose($"LocalContainers.Create: {hostName} {width}x{height}, removed from ZNetScene {listed}, " +
+                       $"items loaded now {loaded}, {container.GetInventory().NrOfItems()} stacks");
         return (host, container);
     }
 }
