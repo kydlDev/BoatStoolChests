@@ -29,6 +29,32 @@ internal static class ChestSize
         return width;
     }
 
+    /// Columns when the size follows the boat chest (follow) or stays at what the boat's own prefab chest gives.
+    internal static int Width(int boatChestWidth, int vanillaWidth, bool follow)
+    {
+        int width = Width(follow ? boatChestWidth : vanillaWidth);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ChestSize.Width(boat={boatChestWidth}, vanilla={vanillaWidth}, follow={follow}): " +
+                            $"returns {width}");
+        }
+
+        return width;
+    }
+
+    /// Rows when the size follows the boat chest (follow) or stays at what the boat's own prefab chest gives.
+    internal static int Height(int boatChestHeight, int vanillaHeight, bool follow)
+    {
+        int height = Height(follow ? boatChestHeight : vanillaHeight);
+        if (RuleLog.IsOn())
+        {
+            RuleLog.Verbose($"ChestSize.Height(boat={boatChestHeight}, vanilla={vanillaHeight}, follow={follow}): " +
+                            $"returns {height}");
+        }
+
+        return height;
+    }
+
     /// Rows of a stool chest for a boat chest this high.
     internal static int Height(int boatChestHeight)
     {

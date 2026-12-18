@@ -15,6 +15,12 @@ internal static class UiText
     {
         { "boatstoolchests_menu_title", "BoatStoolChests" },
         { "boatstoolchests_menu_footer", "Esc to close" },
+        { "boatstoolchests_resize_title", "Smaller stool chests" },
+        {
+            "boatstoolchests_resize_text",
+            "{stacks} stack(s) in {chests} stool chest(s) do not fit the smaller size. If you go on, they are put " +
+            "into cargo crates that float where the boat is. Nothing is deleted. Go on?"
+        },
         { "boatstoolchests_tab_settings", "Settings" },
         { "boatstoolchests_tab_chests", "Chests" },
         { "boatstoolchests_page_boat", "The boat you are on" },

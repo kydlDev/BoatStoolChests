@@ -34,10 +34,17 @@ internal static class ModSettings
     // (PROJECT_RULES 11), only when the mod has several of them, e.g.:
     //   public static ConfigEntry<bool> ColoursEnable; // bound in General as "Enable Colours" with the value of the
     //   old Colours Enable entry; on only when On && ColoursEnable.Value
-    /// [General] Enable Stool Chest Crafting: only bound when a mod crafts from chests (null otherwise).
+    /// [General] Enable Stool Chest Crafting: always there; it only does something while a mod that crafts from chests
+    /// is active.
     internal static ConfigEntry<bool> StoolCrafting { get; private set; }
 
     internal static bool StoolCraftingOn => On && StoolCrafting != null && StoolCrafting.Value;
+
+    /// [General] Stool Chest Size Follows Boat Chest: on = the stool chests are as big as the boat chest (the old
+    /// behaviour), off = they stay at the smallest size of the boat.
+    internal static ConfigEntry<bool> StoolSizeFollows { get; private set; }
+
+    internal static bool StoolSizeFollowsBoat => StoolSizeFollows == null || StoolSizeFollows.Value;
 
     /// [General] Deposit Order: where an item lands in a stool chest window when no cell is chosen.
     internal static ConfigEntry<string> DepositOrder { get; private set; }
@@ -139,6 +146,15 @@ internal static class ModSettings
             "(store all, shift click, picking it up into the chest). From Top: the first free cell from the top. " +
             "From Bottom: the first free cell from the bottom. Game: the game decides per item.",
             new AcceptableValueList<string>(DepositOrders.Names)));
+        StoolCrafting = ModSync.Share(c.Bind("General", "Enable Stool Chest Crafting", false,
+            "Mods that craft and build from chests also take from the stool chests of boats near you. This only " +
+            "works while such a mod is active, whatever this is set to. Chests another player has open are left out."));
+        StoolSizeFollows = ModSync.Share(c.Bind("General", "Stool Chest Size Follows Boat Chest", true,
+            "On: a stool chest is as big as the chest of its boat, up to 8 columns, so a mod that enlarges boat " +
+            "chests enlarges the stool chests too. Off: the stool chests stay at the smallest size for the boat " +
+            "(Karve 5x2, Longship 6x3, Ashlands longship 8x4). Switching it off asks first when a chest holds " +
+            "more than the smaller size has room for: those items go into cargo crates that float where the boat " +
+            "is."));
         StoolChestKey = KyKey.Bind(c, "Controls", "Open Stool Chest Key",
             new KeyboardShortcut(KeyCode.E, KeyCode.LeftShift),
             "Look at a stool or the mast of a boat and press this to open its chest. A controller uses the game's " +
@@ -156,22 +172,5 @@ internal static class ModSettings
                                                               : ", the mod is inert (no effects)"));
         ModLog.Verbose("Config: bound (Enable Mod " + EnableMod.Value + ", debug log " + DebugLog.Value + ")");
         return EnableMod != null && DebugLog != null;
-    }
-
-    /// Called once every plugin is loaded: offers the setting when some mod crafts from chests.
-    internal static bool BindStoolCrafting(ConfigFile c)
-    {
-        // a dedicated server may lack the crafting mod its players have: its admin still decides
-        bool dedicated = SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null;
-        if (StoolCrafting == null && (dedicated || ChestCraftMods.Present()))
-        {
-            StoolCrafting = ModSync.Share(c.Bind("General", "Enable Stool Chest Crafting", false,
-                "Mods that craft and build from chests also take from the stool chests of boats near you. Chests " +
-                "another player has open are left out."));
-        }
-
-        bool bound = StoolCrafting != null;
-        ModLog.Verbose($"ModSettings.BindStoolCrafting: returns {bound}");
-        return bound;
     }
 }

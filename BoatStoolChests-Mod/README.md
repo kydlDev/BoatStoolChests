@@ -36,7 +36,8 @@ The F6 menu has a **Chests** page: the boat you are on and how full each chest i
 |---------|---------|---------|--------------|
 | General | Enable Mod | true | Switches the whole mod on / off while playing |
 | General | Deposit Order | From Top | Where an item goes in a stool chest or the boat overview when stored without picking a cell: From Top, From Bottom or Game (the game decides per item) |
-| General | Enable Stool Chest Crafting | false | Only with a mod that crafts from chests: it also takes from the stool chests |
+| General | Enable Stool Chest Crafting | false | Always here, but it only does something while a mod that crafts from chests is active: that mod then also takes from the stool chests |
+| General | Stool Chest Size Follows Boat Chest | true | On: stool chests are as big as the boat chest (up to 8 columns). Off: they stay at the smallest size of the boat (Karve 5x2, Longship 6x3, Ashlands longship 8x4). Switching it off asks first when items would not fit; they are then put into cargo crates that float where the boat is |
 | DebugLog | Enable | false | Detailed lines in the BepInEx log for bug reports |
 
 Edits to the file are picked up while the game runs.

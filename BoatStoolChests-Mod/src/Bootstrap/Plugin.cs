@@ -8,6 +8,7 @@ using BepInEx.Configuration;
 using BoatStoolChests.Bootstrap;
 using BoatStoolChests.Configuration;
 using BoatStoolChests.Core;
+using BoatStoolChests.Integrations.Valheim;
 using BoatStoolChests.Ui;
 using HarmonyLib;
 using KydlCore.Common;
@@ -80,14 +81,6 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
                        ", Harmony patches applied, installer " + (installed ? "ok" : "had failures") + ")");
     }
 
-    /// Every plugin is loaded and has patched: settings that depend on other mods are bound now.
-    private void Start()
-    {
-        bool offered = ModSettings.BindStoolCrafting(Config);
-        KyConfigText.Register(Config); // a later Bind: the tables merge, the new setting gets its translatable text
-        ModLog.Verbose($"Plugin.Start: stool chest crafting offered {offered}");
-    }
-
     private void Update()
     {
         if (RuleLog.IsOn())
@@ -137,6 +130,7 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
     {
         ModLog.Verbose("Plugin: config [" + e.ChangedSetting.Definition.Section + "] " +
                        e.ChangedSetting.Definition.Key + " changed - refreshing the features");
+        StoolResize.OnSettingChanged(e.ChangedSetting);
         if (_installer != null)
         {
             _installer.Refresh();

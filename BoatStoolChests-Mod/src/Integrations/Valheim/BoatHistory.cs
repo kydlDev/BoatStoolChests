@@ -87,7 +87,7 @@ internal static class BoatHistory
         return of;
     }
 
-    private static List<ZDO> Ships()
+    internal static List<ZDO> Ships()
     {
         var ships = new List<ZDO>();
         foreach (string name in BoatIdentity.SupportedBoatNames)

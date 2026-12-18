@@ -3,6 +3,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
+using BoatStoolChests.Configuration;
 using BoatStoolChests.Features.StoolChests.Domain;
 using KydlCore.Common;
 using UnityEngine;
@@ -250,6 +251,14 @@ internal static class VanillaChestViews
         return ok;
     }
 
+    /// Forgets the layouts read so far: the next LayoutOf reads them again (a setting that decides sizes changed).
+    internal static void ResetLayouts()
+    {
+        int forgotten = Layouts.Count;
+        Layouts.Clear();
+        ModLog.Verbose($"VanillaChestViews.ResetLayouts: {forgotten} layout(s) forgotten");
+    }
+
     /// Sizes and seats of the ship's prefab; null for ships without stool chests.
     internal static ShipLayout LayoutOf(ZDO ship)
     {
@@ -258,7 +267,7 @@ internal static class VanillaChestViews
         {
             GameObject prefab = ZNetScene.instance != null ? ZNetScene.instance.GetPrefab(prefabHash) : null;
             layout = prefab != null && BoatIdentity.SupportedBoatNames.Contains(prefab.name)
-                ? ShipLayout.From(prefab, StoolChestSize.ReadBoatChest(prefab))
+                ? ShipLayout.From(prefab, StoolChestSize.ReadBoatChest(prefab), StoolChestSize.ReadBoatChest(prefab))
                 : null;
             Layouts[prefabHash] = layout;
         }
@@ -270,7 +279,8 @@ internal static class VanillaChestViews
             Vector2i size = StoolChestSize.ReadBoatChest(live.gameObject);
             if (size.x > 0 && (size.x != layout.Sizes[0].Width || size.y != layout.Sizes[0].Height))
             {
-                layout = ShipLayout.From(ZNetScene.instance.GetPrefab(prefabHash), size);
+                GameObject own = ZNetScene.instance.GetPrefab(prefabHash);
+                layout = ShipLayout.From(own, size, StoolChestSize.ReadBoatChest(own));
                 Layouts[prefabHash] = layout;
                 ModLog.State("boat chest size", "prefab", $"{size.x}x{size.y}", $"ship {ship.m_uid}");
             }
@@ -304,12 +314,15 @@ internal sealed class ShipLayout
     /// player standing next to a stool has the same position on the ship but not this flag.
     internal List<int> SitHashes { get; }
 
-    /// Reads the layout from the boat prefab.
-    internal static ShipLayout From(GameObject prefab, Vector2i boat)
+    /// Reads the layout from the boat prefab: the boat chest as it is now, the stool chests the size of it (or of the
+    /// prefab's own chest, the smallest size of the boat, while [General] Stool Chest Size Follows Boat Chest is off).
+    internal static ShipLayout From(GameObject prefab, Vector2i boat, Vector2i prefabChest)
     {
         List<Chair> stools = BoatIdentity.GetStools(prefab);
         var sizes = new List<SlotSize> { new(boat.x, boat.y) };
-        sizes.AddRange(stools.Select(_ => new SlotSize(ChestSize.Width(boat.x), ChestSize.Height(boat.y))));
+        bool follow = ModSettings.StoolSizeFollowsBoat;
+        sizes.AddRange(stools.Select(_ => new SlotSize(ChestSize.Width(boat.x, prefabChest.x, follow),
+            ChestSize.Height(boat.y, prefabChest.y, follow))));
         Transform root = prefab.transform;
         var stoolSeats = stools.Select(c => Seat(root, c)).ToList();
         var masts = prefab.GetComponentsInChildren<Chair>(true).Where(c => c.m_name != BoatIdentity.StoolName)
