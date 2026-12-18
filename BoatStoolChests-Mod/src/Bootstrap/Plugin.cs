@@ -60,8 +60,8 @@ public sealed class Plugin : BaseUnityPlugin, IDisposable
         // the UI kit, its log, the input lock and the F6 hub belong to KydlCore: this mod sets no log sink / owner /
         // lock and has no menu key
         ModSettings.Bind(Config);
-        // section names, setting names, descriptions and drop-down values go into the translation table, so the F6
-        // page shows them in the player's language (the .cfg file stays English)
+        // section names, setting names, descriptions and drop-down values go into the translation table, so the F6 page
+        // shows them in the player's language (the .cfg file stays English)
         KyConfigText.Register(Config);
         // KydlCore ServerSync: the version check and (with ModSync.Share(entry)) server-synced settings
         ModSync.Start();

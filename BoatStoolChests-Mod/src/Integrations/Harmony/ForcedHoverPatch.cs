@@ -8,8 +8,8 @@ using UnityEngine;
 namespace BoatStoolChests.Integrations.Harmony;
 
 /// <summary>
-///     The lab's player cannot look over the rail of a boat: the hull is always on the ray. The key tests check the
-///     key (Shift+E opens, Use sits down, a new key works), not the ray, so the aim step names the seat as the hover
+///     The lab's player cannot look over the rail of a boat: the hull is always on the ray. The key tests check the key
+///     (Shift+E opens, Use sits down, a new key works), not the ray, so the aim step names the seat as the hover
 ///     object. Without a test (nothing set, or the seat was destroyed) the game's own ray decides.
 /// </summary>
 [HarmonyPatch(typeof(Player), "FindHoverObject")]

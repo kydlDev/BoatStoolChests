@@ -1,5 +1,5 @@
 {
-  "name": "chests-page-shot",
+  "name": "visual-chests-page",
   "description": "Visual approval (rule 52): the F6 Chests page while the player stands on a filled Karve, as host (admin buttons shown)",
   "timeout": 60,
   "steps": [

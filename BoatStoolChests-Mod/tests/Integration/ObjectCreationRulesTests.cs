@@ -12,7 +12,8 @@ namespace BoatStoolChests.Tests.Integration;
 /// <summary>
 ///     Target-typed <c>new()</c> (user, 2026-12-07; D-023): a declaration that already names its type on the left
 ///     creates the object with <c>new(...)</c> / <c>new() { ... }</c>, not by writing the type a second time
-///     (<c>List&lt;Button&gt; _buttons = new();</c>, not <c>
+///     (<c>List&lt;Button&gt; _buttons = new();</c>, not
+///     <c>
 ///         List&lt;Button&gt; _buttons = new
 ///         List&lt;Button&gt;();
 ///     </c>
@@ -41,7 +42,8 @@ public class ObjectCreationRulesTests
     }
 
     /// <summary>
-    ///     True when the line declares a variable or field of type T and creates it with <c>new T(...)</c> / <c>
+    ///     True when the line declares a variable or field of type T and creates it with <c>new T(...)</c> /
+    ///     <c>
     ///         new T {
     ///         }
     ///     </c>

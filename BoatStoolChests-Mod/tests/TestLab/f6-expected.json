@@ -1,5 +1,5 @@
 {
-  "about": "What the code says each F6 page shows, per state. Entries are UiText keys or =literal text. f6-text-check.ps1 compares the no-boat state with the F6 picture texts (f6-shots manifest) and writes the on-boat state as uiVisible checks into chests-page-shot.json. Every Loc.T key of a page's code must be listed in a state or in notChecked.",
+  "about": "What the code says each F6 page shows, per state. Entries are UiText keys or =literal text. f6-text-check.ps1 compares the no-boat state with the F6 picture texts (f6-shots manifest) and writes the on-boat state as uiVisible checks into visual-chests-page.json. Every Loc.T key of a page's code must be listed in a state or in notChecked.",
   "pages": [
     {
       "tab": "chests",
