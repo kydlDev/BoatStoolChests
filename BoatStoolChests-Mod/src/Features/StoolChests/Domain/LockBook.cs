@@ -24,9 +24,7 @@ public sealed class LockBook
     /// True when any chest is held.
     public bool HasAny => _holders.Count > 0;
 
-    /// The holder of the chest, or
-    /// <see cref="NoHolder" />
-    /// .
+    /// The holder of the chest, or NoHolder when nobody holds it.
     public long HolderOf(string ship, int slot)
     {
         long holder = _holders.TryGetValue((ship, slot), out long found) ? found : NoHolder;
