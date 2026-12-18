@@ -7,6 +7,7 @@
   ],
   "configOverrides": [
     { "guid": "com.kydldev.BoatStoolChests", "section": "General", "key": "Enable Mod", "value": "true" },
+    { "guid": "com.kydldev.BoatStoolChests", "section": "General", "key": "Deposit Order", "value": "FromTop" },
     { "guid": "com.kydldev.BoatStoolChests", "section": "DebugLog", "key": "Enable", "value": "true" },
     { "guid": "server_devcommands", "section": "1. General", "key": "Access private chests", "value": "false" },
     { "guid": "Azumatt.AzuContainerSizes", "section": "3 - Ships", "key": "Karve Rows", "value": "2" },

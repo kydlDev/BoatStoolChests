@@ -1,6 +1,7 @@
 # Changelog
 
 ## 1.0.0
+- General > Deposit Order: items stored without a chosen cell go to the first free cell from the top (default), from the bottom, or as the game decides.
 - The key that opens a stool chest is your own setting (Controls > Open Stool Chest Key, default Shift+E).
 - First version: one chest per stool on the Karve, Longship and Ashlands longship, Shift+E to open it, a mast overview called Boat inventory (all chests), a lock per stool chest, console players served through the boat chest, cargo crates when the boat breaks, a journal of every chest (with the world id) and an admin restore button.
 - Stool chests are at least 5x2 and copy the size of the boat chest when a mod makes it bigger.
