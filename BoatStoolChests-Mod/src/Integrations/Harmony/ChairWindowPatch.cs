@@ -40,7 +40,9 @@ internal static class ChairHoverPatch
     [HarmonyPostfix]
     private static void Postfix(Chair __instance, ref string __result)
     {
-        if (StoolWindowClient.IsBoatSeat(__instance, out bool mast))
+        // from afar the game shows "too far"; the key works only in reach, so the line shows only there
+        if (StoolKeyWatcher.IsInReach(__instance, Player.m_localPlayer) &&
+            StoolWindowClient.IsBoatSeat(__instance, out bool mast))
         {
             string what = mast ? "boat inventory" : "stool chest";
             __result += $"\n[<color=yellow><b>{StoolKey.Label()}</b></color>] {what}";
